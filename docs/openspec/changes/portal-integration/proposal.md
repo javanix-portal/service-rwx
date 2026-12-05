@@ -9,7 +9,7 @@ Status: designed 2026-12-02 (architect review of the draft), owner decisions fin
 2. RWX does not go to production before the portal: the first deploy happens on the portal, RWX never runs on its own embedded Postgres in prod.
 3. Auth is IdP-only: no `github` mode, no GitHub code or settings in RWX, no `rwx.auth.mode` switch, `credentials.type = oidc`, no link by `github_id` (no production users exist).
 4. The chart is rebuilt on `portal-lib` like `authServer/chart`; embedded Postgres, the `pg_dump` CronJob and `postgresql.mode` are deleted (confirmed). The portal's CNPG cluster owns the database and its backups.
-5. Local development uses the portal's k3d environment (`infrastructure/local/up.sh`) as the one documented IdP path.
+5. Local development uses the portal's k3d environment (`infrastructure/scripts/local/up.sh`) as the one documented IdP path.
 6. Phones keep the bottom tab bar and show no app switcher.
 7. The shared package is `@davydov-vyacheslav/widgets` from GitHub Packages (owner `davydov-vyacheslav`); a private registry may follow.
 8. `proj-skill` migrates later; RWX is the first consumer and `proj-skill` is not touched.

@@ -146,7 +146,7 @@ The app SHALL read `rwx.portal.apps-url` (public URL of the portal `apps.json`, 
 - **THEN** the response is 401
 
 ### Requirement: Local development against the real IdP
-Local runs SHALL use the real portal IdP (the portal's k3d environment `infrastructure/local/up.sh`): there SHALL be no dev login, mock user or `rwx.auth.mode` switch. The database SHALL be the portal's CNPG cluster (database and role `rwx`), reached from a host `bootRun` through the portal's port-forward script; the repository SHALL contain no docker compose files and no standalone Postgres for local runs. Automated tests SHALL keep using Testcontainers with real Postgres. `docs/dev-notes.md` SHALL document the one supported path.
+Local runs SHALL use the real portal IdP (the portal's k3d environment `infrastructure/scripts/local/up.sh`): there SHALL be no dev login, mock user or `rwx.auth.mode` switch. The database SHALL be the portal's CNPG cluster (database and role `rwx`), reached from a host `bootRun` through the portal's port-forward script; the repository SHALL contain no docker compose files and no standalone Postgres for local runs. Automated tests SHALL keep using Testcontainers with real Postgres. `docs/dev-notes.md` SHALL document the one supported path.
 
 #### Scenario: No IdP
 - **WHEN** the app is started without the `rwx.auth.idp.*` settings

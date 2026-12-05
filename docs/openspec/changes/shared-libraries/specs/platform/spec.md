@@ -45,7 +45,7 @@ The app SHALL read `portal.apps-url` (public URL of the portal `apps.json`, empt
 - **THEN** the response is 200 with that URL
 
 ### Requirement: Local development against the real IdP
-Local runs SHALL use the real portal IdP (the portal's k3d environment `infrastructure/local/up.sh`): there SHALL be no dev login, mock user or auth mode switch. The database SHALL be the portal's CNPG cluster (database and role `rwx`), reached from a host `bootRun` through the portal's port-forward.
+Local runs SHALL use the real portal IdP (the portal's k3d environment `infrastructure/scripts/local/up.sh`): there SHALL be no dev login, mock user or auth mode switch. The database SHALL be the portal's CNPG cluster (database and role `rwx`), reached from a host `bootRun` through the portal's port-forward.
 
 #### Scenario: No IdP
 - **WHEN** the app is started without the `portal.auth.idp.*` settings

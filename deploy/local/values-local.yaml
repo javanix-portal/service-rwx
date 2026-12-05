@@ -1,5 +1,5 @@
-# Local k3d install of the chart (infrastructure/local/up.sh creates the cluster, namespace rwx and the Secrets).
-#   build, push and install: infrastructure/local/redeploy.sh rwx   (in the portal infrastructure repo)
+# Local k3d install of the chart (infrastructure/scripts/local/up.sh creates the cluster, namespace rwx and the Secrets).
+#   build, push and install: infrastructure/scripts/local/redeploy.sh rwx   (in the portal infrastructure repo)
 # Browser: http://rwx.localhost:9000 (Traefik on the k3d load balancer).
 image:
   # pods pull from the in-cluster name of the registry that localhost:5001 pushes to

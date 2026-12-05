@@ -5,7 +5,7 @@ Offline-first PWA (React) + Spring Boot 4.2 / Java 25 modular monolith. Decision
 Prerequisites: JDK 25, Node 24 (`frontend/.node-version`), Docker.
 
 Dev loop: the app runs on the host with `bootRun`; the portal's local cluster (k3d) provides the IdP and Postgres. Setup and smoke checks: [docs/dev-notes.md](docs/dev-notes.md) (`deploy/local/`).
-1. Database and env: `infrastructure/local/db-forward.sh rwx` (portal repo) (own terminal), `cp deploy/local/.env.example deploy/local/.env`
+1. Database and env: `infrastructure/scripts/local/db-forward.sh rwx` (portal repo) (own terminal), `cp deploy/local/.env.example deploy/local/.env`
 2. Backend: `cd backend && ./gradlew bootRun --args=--spring.profiles.active=dev`
 3. Frontend (hot reload on :5173, proxies `/api` to :8080): `cd frontend && npm ci && npm run dev`. Sign-in needs the app served on http://localhost:8080 (the OIDC callback lands on the backend origin).
 

@@ -2,7 +2,7 @@
 -- rwx.demo-data.enabled; this script adds the big one with covers, drafts and long texts): books, movies, subscriptions and licenses with varied states.
 -- Local use only; there is no mock login, so it fills the account of a user who has signed in through the portal IdP.
 --
---   portal repo infrastructure/local/db-forward.sh rwx running, SPRING_DATASOURCE_* exported from its output:
+--   portal repo infrastructure/scripts/local/db-forward.sh rwx running, SPRING_DATASOURCE_* exported from its output:
 --   PGPASSWORD="$SPRING_DATASOURCE_PASSWORD" psql -h localhost -U "$SPRING_DATASOURCE_USERNAME" rwx -v ON_ERROR_STOP=1 -f deploy/local/dev-seed.sql
 --
 -- Target: the most recently created user with an oidc credential (a user without credentials, such as the local

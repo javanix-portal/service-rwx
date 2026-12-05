@@ -4,13 +4,13 @@ Local setup and manual smoke checks that automated tests cannot do.
 
 ## Access to the widgets package
 
-The frontend depends on `@davydov-vyacheslav/widgets`, published to GitHub Packages (`npm.pkg.github.com`), which asks for a token even for a public package. `npm ci` and `docker build` need one in `NODE_AUTH_TOKEN` (`frontend/.npmrc` reads it).
+The frontend depends on `@javanix-portal/widgets`, published to GitHub Packages (`npm.pkg.github.com`), which asks for a token even for a public package. `npm ci` and `docker build` need one in `NODE_AUTH_TOKEN` (`frontend/.npmrc` reads it).
 
 1. Create a classic personal access token with the single scope `read:packages` (GitHub, Settings, Developer settings).
 2. Keep it out of plain text files. On macOS put it in the Keychain once and read it when the shell starts:
    - store: `security add-generic-password -a "$USER" -s npm-github-read -w` (it prompts for the token);
    - `~/.zshrc`: `export NODE_AUTH_TOKEN=$(security find-generic-password -a "$USER" -s npm-github-read -w 2>/dev/null)`.
-3. Check: `cd frontend && npm view @davydov-vyacheslav/widgets version`.
+3. Check: `cd frontend && npm view @javanix-portal/widgets version`.
 4. Docker build: `docker build -f deploy/Dockerfile --secret id=npm_token,env=NODE_AUTH_TOKEN .` (the token is a BuildKit secret and reaches no layer).
 5. CI: the package must grant this repository access (the package's settings, Manage Actions access, role Read); then `secrets.GITHUB_TOKEN` is enough and no secret is stored in the repository.
 
@@ -21,7 +21,7 @@ One path: the portal's local cluster (k3d) provides the IdP and the Postgres; th
 Dependency: this path needs the portal-side local entries (portal tasks A3 local: client `rwx`; A6: database `rwx`, role secret `pg-rwx`, namespace `rwx` labelled `portal.dev/db-access=true`). Until they exist the steps below do not work end to end; see "Stopgap until A6".
 
 1. In the portal repo (`proj-javanix-portal`): `infrastructure/local/up.sh`. It needs a GitHub OAuth App owned by the IdP in the git-ignored `infrastructure/local/.env` (the portal's README has the steps). It is idempotent; re-run it to pick up new entries. The IdP is then on `http://localhost:9000`.
-2. In this repo: `cp deploy/local/.env.example deploy/local/.env` (git-ignored). Set `PORTAL_AUTH_IDP_CLIENT_SECRET` (the keys are those of the shared library `javanix-common-identity`: `PORTAL_AUTH_IDP_ISSUER`, `PORTAL_AUTH_IDP_CLIENT_ID`, `PORTAL_AUTH_IDP_CLIENT_SECRET`; an older copy of the file with `RWX_AUTH_IDP_*` must be renamed) (the plain secret of client `rwx`, from the portal's local setup) and `RWX_DATASOURCE_CONTACT` (an email or URL for the Open Library User-Agent; the app fails at startup without it). The client has two redirect URIs; this path uses `http://localhost:8080/api/v1/auth/oidc/callback`.
+2. In this repo: `cp deploy/local/.env.example deploy/local/.env` (git-ignored). Set `PORTAL_AUTH_IDP_CLIENT_SECRET` (the keys are those of the shared library `com.javanix.portal:identity`: `PORTAL_AUTH_IDP_ISSUER`, `PORTAL_AUTH_IDP_CLIENT_ID`, `PORTAL_AUTH_IDP_CLIENT_SECRET`; an older copy of the file with `RWX_AUTH_IDP_*` must be renamed) (the plain secret of client `rwx`, from the portal's local setup) and `RWX_DATASOURCE_CONTACT` (an email or URL for the Open Library User-Agent; the app fails at startup without it). The client has two redirect URIs; this path uses `http://localhost:8080/api/v1/auth/oidc/callback`.
 3. Terminal 1: `infrastructure/local/db-forward.sh rwx` (portal repo). It forwards `svc/postgres-rw` of namespace `persistence` to `127.0.0.1:5432` (reconnects when the pod restarts) and prints `export SPRING_DATASOURCE_URL/USERNAME/PASSWORD=...` read from the Secret `pg-rwx`. Leave it running. It uses the current kubectl context: make sure it is the k3d one.
 4. Terminal 2, from the repo root: `set -a; . deploy/local/.env; set +a`, then paste the three exports from terminal 1, then `cd backend && SPRING_PROFILES_ACTIVE=dev ./gradlew bootRun`. For the built frontend (PWA checks) run `cd frontend && npm ci && npm run build` and add `-PfrontendDist=../frontend/dist` to the `bootRun` command (the Gradle property `frontendDist` copies it into the static resources).
 5. Open `http://localhost:8080` and sign in through the IdP. The OIDC callback lands on the backend origin, so `npm run dev` (5173) cannot be used for login.

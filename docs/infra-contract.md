@@ -58,7 +58,7 @@ RWX is a confidential OIDC client of the IdP (Spring Authorization Server, GitHu
 | consent | not required |
 | client secret | stored `{bcrypt}` in the IdP's client Secret (production, sealed); RWX holds the plain value in `rwx-oidc` |
 
-URLs the app is given (chart values, rendered into the ConfigMap as `portal.auth.idp.*`, the keys of the shared library `javanix-common-identity`; all required at startup except the last):
+URLs the app is given (chart values, rendered into the ConfigMap as `portal.auth.idp.*`, the keys of the shared library `com.javanix.portal:identity`; all required at startup except the last):
 
 | Value | Property | Meaning |
 |---|---|---|

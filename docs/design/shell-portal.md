@@ -1,6 +1,6 @@
 # Portal shell design (portal-integration, task F1)
 
-Scope: the signed-in and signed-out frame of the PWA once the shared `@davydov-vyacheslav/widgets` package supplies the wide-screen shell. Source of truth for the behaviour: `docs/openspec/changes/portal-integration/specs/app-shell/spec.md` and `design.md` section 5. Sources read for this design: widgets `src/{AppShell,AppHeader,AppSwitcher,ProfileMenu,SideNav,labels,useWide}.ts(x)`, `src/styles.css`, README, CLAUDE.md; RWX `frontend/src/features/shell/AppShell.tsx`, `components/{Toast,Sheet,ConfirmDialog,useScrollLock}`, `index.css`, `theme.css`. Where this file differs from `desktop.md` sections 2 and 10, this file wins (listed in section 13).
+Scope: the signed-in and signed-out frame of the PWA once the shared `@javanix-portal/widgets` package supplies the wide-screen shell. Source of truth for the behaviour: `docs/openspec/changes/portal-integration/specs/app-shell/spec.md` and `design.md` section 5. Sources read for this design: widgets `src/{AppShell,AppHeader,AppSwitcher,ProfileMenu,SideNav,labels,useWide}.ts(x)`, `src/styles.css`, README, CLAUDE.md; RWX `frontend/src/features/shell/AppShell.tsx`, `components/{Toast,Sheet,ConfirmDialog,useScrollLock}`, `index.css`, `theme.css`. Where this file differs from `desktop.md` sections 2 and 10, this file wins (listed in section 13).
 
 
 ## 0. Decisions at a glance
@@ -126,7 +126,7 @@ The widgets read RWX's names on `:root`, so nothing is adapted; the table is the
 
 Dark follows `prefers-color-scheme` through RWX's own block, because the widgets resolve `var(--bg, ...)` at `:root`; there is no flash: both sets exist in the first stylesheet. The `data-theme` override in `theme.css` is prototype-only today and the widgets tolerate it; Phase 8's rewrite keeps the names.
 
-**Glue (the only new variable usage), `frontend/src/index.css`:** `--sidebar-w: var(--pw-sidebar-w, 14rem);` so the toast offset, `App.tsx` and `LoginPage` follow the widgets' width from one place. Import order: `import '@davydov-vyacheslav/widgets/styles.css'` after `index.css` in the entry file.
+**Glue (the only new variable usage), `frontend/src/index.css`:** `--sidebar-w: var(--pw-sidebar-w, 14rem);` so the toast offset, `App.tsx` and `LoginPage` follow the widgets' width from one place. Import order: `import '@javanix-portal/widgets/styles.css'` after `index.css` in the entry file.
 
 **Contrast (WCAG AA), shell pairs computed from `theme.css`:**
 
@@ -146,7 +146,7 @@ The failing pair is already in RWX today (its own sidebar and the active filter 
   ```css
   @layer theme, base, widgets, components, utilities;
   @import 'tailwindcss';
-  @import '@davydov-vyacheslav/widgets/styles.css' layer(widgets);
+  @import '@javanix-portal/widgets/styles.css' layer(widgets);
   ```
   (The CSS `layer()` import, the layer order and Tailwind 4's handling are to be verified in F3: the visible test is "mouse-open a table row, close the dialog, no ring on the row button".) With the layer, utilities and `components` beat the widgets, preflight (base) is below them, so `.pw-iconbtn` and the other `pw-` rules keep their look. The `[data-pointer-focus]:focus-visible` rule moves from `@layer base` to `@layer components`.
 - Proper fix: ask 4 (scope the rule to the chrome).

@@ -27,7 +27,7 @@ The state on 2026-12-02: not done, each is a portal prerequisite of the change (
 2. Client `rwx` is registered with the production redirect and post-logout URIs and a bcrypt secret (A3), and `rwx-oidc` (key `client-secret`, the plain value) is sealed in namespace `rwx`.
 3. Database `rwx`, role `rwx`, the Secrets `pg-rwx` and `rwx-db`, and namespace `rwx` labelled `portal.dev/db-access=true` exist in production (A5; locally `up.sh` does it).
 4. A production values file for the chart (`ingress.host`, `ingress.className`, `ingress.tls.*`, `auth.idp.issuer`, `datasourceContact`, `portal.appsUrl`), a kubeconfig for the VPS on the machine that installs, ansible for the node, DNS A record of the host, certificate issuer (A5). Where the production values file lives is not decided; it holds no secret.
-5. `portal-lib` is published as `oci://ghcr.io/davydov-vyacheslav/charts` (A5); otherwise `helm dependency build` cannot fetch it (section 3).
+5. `portal-lib` is published as `oci://ghcr.io/javanix-portal/charts` (repository `shared-helm-charts`) (A5); otherwise `helm dependency build` cannot fetch it (section 3).
 6. A first version tag exists and the image package is public:
 
 ```sh

@@ -7,7 +7,7 @@ WORKDIR /app
 COPY api/ api/
 COPY frontend/ frontend/
 WORKDIR /app/frontend
-# .npmrc (legacy-peer-deps, @davydov-vyacheslav registry) is read from frontend/;
+# .npmrc (legacy-peer-deps, @javanix-portal registry) is read from frontend/;
 # the token is a build secret (docker build --secret id=npm_token), read only for this
 # command, so it reaches neither a layer nor the image history
 RUN --mount=type=cache,target=/root/.npm \

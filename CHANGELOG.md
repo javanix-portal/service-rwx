@@ -12,7 +12,7 @@ The version of a release is its git tag (`vX.Y.Z`); the history before `v0.1.0` 
 - App icon: one SVG (`frontend/public/icon.svg`, also used by the app switcher and the manifest) replaces the PNG set and `scripts/make-icons.sh`; the HTML prototypes under `docs/design/prototypes` are removed.
 - Sidebar (shared widgets 0.3.1): the current entry has no accent bracket on its left edge, the hover fill of a group's sections starts at the same edge as the group's, and a row without an icon steps its text in slightly.
 - The database pool keeps one idle connection (`minimum-idle: 1`); the maximum is still `database.poolSize`.
-- Frontend: `@davydov-vyacheslav/widgets` 0.3.0 -> 0.3.1.
+- Frontend: `@davydov-vyacheslav/widgets` 0.3.0 -> 0.3.1, then renamed to `@javanix-portal/widgets` 0.3.2 (the widgets repository moved to the `javanix-portal` organization; the scope follows the owner; imports and the `.npmrc` scope line changed, no change to the components).
 
 ### Fixed
 - Collapsed sidebar: the flyout of a group opens next to its icon every time (it used to open away from it or at the top on every second opening), and Escape and the arrow keys work after a mouse click (widgets 0.3.1).

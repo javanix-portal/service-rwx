@@ -1,5 +1,5 @@
 import type { ApiClient } from '../../api/client'
-import { SelectRow } from '@davydov-vyacheslav/widgets'
+import { SelectRow } from '@javanix-portal/widgets'
 import { t, type Locale } from '../../i18n'
 import { useUpdateSettings } from './useSettings'
 

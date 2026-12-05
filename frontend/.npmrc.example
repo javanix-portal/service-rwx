@@ -2,5 +2,5 @@
 # NODE_AUTH_TOKEN: a classic personal access token with read:packages. In CI, secrets.GITHUB_TOKEN works only
 # if the package grants this repository access (package settings, Manage Actions access, add the rwx
 # repository) when it was published from another repository; otherwise use a PAT stored as a secret.
-@davydov-vyacheslav:registry=https://npm.pkg.github.com
+@javanix-portal:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}

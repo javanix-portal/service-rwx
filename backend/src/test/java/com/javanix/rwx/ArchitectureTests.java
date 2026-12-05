@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Review lessons that a machine can check (see docs/REVIEW_LESSONS.md); the rest stays in prose. The rules are the
- * portal's shared ones ({@link PortalArchitectureRules}, javanix-common-testkit); this class only says which packages
+ * portal's shared ones ({@link PortalArchitectureRules}, com.javanix.portal:testkit); this class only says which packages
  * they apply to. Modulith covers module boundaries, {@code PlatformTests.modulesAreWellFormed}. A rule that needs an
  * exception is a reason to talk about the rule, not to widen it silently. The two frozen rules hold the violations
  * that existed when they were added ({@code archunit_store}): only new ones fail, and a fixed one drops out of the store.

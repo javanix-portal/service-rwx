@@ -2,7 +2,7 @@
    components and utilities, it cannot override the focus rules of RWX content rendered inside the shell. */
 @layer theme, base, widgets, components, utilities;
 @import 'tailwindcss';
-@import '@davydov-vyacheslav/widgets/styles.css' layer(widgets);
+@import '@javanix-portal/widgets/styles.css' layer(widgets);
 @import './theme.css';
 
 /* Wide screens (md, 768px): sidebar and content column widths; the list FAB lines up with the column using both. */

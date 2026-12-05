@@ -6,7 +6,7 @@ import {
   useSidebarCollapsed,
   type AppEntry,
   type NavItem,
-} from '@davydov-vyacheslav/widgets'
+} from '@javanix-portal/widgets'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { ApiClient } from '../../api/client'
 import { t, type Locale, type MessageKey } from '../../i18n'

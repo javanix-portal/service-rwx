@@ -41,9 +41,9 @@ spring:
         read-timeout: 8s
         redirects: dont-follow
 
-# The platform defaults come from javanix-common-web (probes and Prometheus on the management port, graceful shutdown,
+# The platform defaults come from com.javanix.portal:web (probes and Prometheus on the management port, graceful shutdown,
 # forwarded headers, problem details, 30-day session, no banner, the 1 MiB request body bound portal.limits.max-body-bytes);
-# the OIDC login, the session cookie and the security headers from javanix-common-identity. What differs here:
+# the OIDC login, the session cookie and the security headers from com.javanix.portal:identity. What differs here:
 portal:
   security:
     # the covers: the page loads them (img-src) and the service worker fetches them for its cache (connect-src; fetch() is

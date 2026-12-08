@@ -2,7 +2,7 @@
 
 The version of a release is its git tag (`vX.Y.Z`); the history before `v0.1.0` is in git.
 
-## [0.2.3]
+## [0.2.4]
 
 ### Changed
 - **Settings page unified with the other portal apps** (shared grouped components of `@javanix-portal/widgets` 0.3.6; the page takes the whole content area, the 56rem cap of the settings tab is gone): order is now Language and timezone, Sources, App (when installable), About, Account data, Sign out (phones). About gains the Licence row (AGPL-3.0-or-later); there is no Server version row because the backend has no version endpoint.

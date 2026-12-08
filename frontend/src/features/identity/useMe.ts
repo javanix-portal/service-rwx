@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 
+import { markSessionEnded, safeRedirect } from '@javanix-portal/widgets'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { authSignal, client as defaultClient, type ApiClient } from '../../api/client'
 import type { components } from '../../api/schema'
@@ -18,9 +19,17 @@ export function useMe(api: ApiClient = defaultClient) {
   const query = useQuery({
     queryKey: ME_KEY,
     retry: false,
-    queryFn: async (): Promise<Me | null> => {
+    // asked again whenever the tab regains focus: the session can end elsewhere (signing out of another portal app ends
+    // it everywhere), and without a request the page would show a signed-in screen until it is reloaded
+    staleTime: 0,
+    refetchOnWindowFocus: 'always',
+    queryFn: async ({ client }): Promise<Me | null> => {
       const { data, response } = await api.GET('/api/v1/me')
-      if (response.status === 401) return null
+      if (response.status === 401) {
+        // a 401 after having been signed in says so on the sign-in screen
+        if (client.getQueryData(ME_KEY)) markSessionEnded()
+        return null
+      }
       if (!data) throw new Error(`me ${response.status}`)
       authSignal.reset()
       return data
@@ -31,18 +40,6 @@ export function useMe(api: ApiClient = defaultClient) {
     me: query.data ?? undefined,
     signedOut: query.data === null,
   }
-}
-
-/** The server builds the end-session URL from its configuration; still, only http(s) or a path of this origin is followed. */
-function safeRedirect(url: string): string {
-  if (url.startsWith('/') && !url.startsWith('//')) return url
-  try {
-    const { protocol } = new URL(url)
-    if (protocol === 'https:' || protocol === 'http:') return url
-  } catch {
-    // not a URL
-  }
-  return '/'
 }
 
 export function useLogout(api: ApiClient = defaultClient) {

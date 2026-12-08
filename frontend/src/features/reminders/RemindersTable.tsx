@@ -30,7 +30,9 @@ export function RemindersTable({
         width: 'w-64',
         cell: (r) => (
           <span className="flex items-center justify-between gap-3">
-            <span className="text-ink whitespace-nowrap">{r.expiryDate ? formatDate(r.expiryDate, locale) : '\u2014'}</span>
+            <span className="text-ink whitespace-nowrap">
+              {r.expiryDate ? formatDate(r.expiryDate, locale) : '\u2014'}
+            </span>
             <UrgencyBadge urgency={urgencyOf(r, today)} locale={locale} hideForever />
           </span>
         ),

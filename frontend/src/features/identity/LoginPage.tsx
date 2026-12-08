@@ -1,10 +1,9 @@
+import { SessionEndedNotice, SignInLink } from '@javanix-portal/widgets'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t, type Locale } from '../../i18n'
 import { InstallSheet } from '../../pwa/InstallSheet'
 import { useInstall } from '../../pwa/install'
 import { DecorativeFrame } from '../shell/AppShell'
-
-const START_URL = '/oauth2/authorization/idp'
 
 /** Short viewports (phone landscape) shrink the top gap and the icon so the Sign in button stays above the fold. The splash uses the same frame and icon, so splash to signed-out panel only adds what sits below the icon. */
 export const panelClass =
@@ -63,6 +62,10 @@ export function LoginPage({ error, locale }: { error?: boolean; locale: Locale }
           <AppIcon />
           <p className="text-sheet max-w-sm text-center font-semibold">{t(locale, 'login.required')}</p>
           <div aria-live="assertive" aria-atomic="true" className="w-full max-w-sm">
+            <SessionEndedNotice
+              labels={{ sessionEnded: t(locale, 'login.sessionEnded') }}
+              className="text-body text-warn bg-warn-bg rounded-md px-4 py-2 text-center"
+            />
             {error && (
               <p role="alert" className="text-body text-danger bg-danger-bg rounded-md px-4 py-2 text-center">
                 {t(locale, 'login.error')}
@@ -77,8 +80,7 @@ export function LoginPage({ error, locale }: { error?: boolean; locale: Locale }
               {t(locale, 'login.offline')}
             </p>
           )}
-          <a
-            href={START_URL}
+          <SignInLink
             aria-disabled={blocked || undefined}
             onClick={(e) => {
               if (blocked) e.preventDefault()
@@ -93,7 +95,7 @@ export function LoginPage({ error, locale }: { error?: boolean; locale: Locale }
               />
             )}
             {t(locale, 'login.signIn')}
-          </a>
+          </SignInLink>
           <p className="text-foot text-ink-2 max-w-sm text-center">{t(locale, 'login.note')}</p>
           {(mode === 'prompt' || mode === 'ios-steps') && (
             <button

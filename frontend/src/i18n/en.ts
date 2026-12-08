@@ -2,6 +2,7 @@ export const en = {
   'login.signIn': 'Sign in',
   'login.error': 'Sign-in failed. Please try again.',
   'login.required': 'Sign in to get access.',
+  'login.sessionEnded': 'Your session has ended. Please sign in again.',
   'login.note': 'First time here? Signing in creates your account.',
   'login.offline': 'You are offline. Connect to sign in.',
   'app.unreachable': "Can't reach the server",

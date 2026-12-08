@@ -3,6 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { captureInstallEvents } from '../../pwa/install'
 import { t, type Locale } from '../../i18n'
 import { LoginPage } from './LoginPage'
+import { markSessionEnded, resetSessionEnded } from '@javanix-portal/widgets'
 
 const IPHONE =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1'
@@ -150,5 +151,16 @@ describe('install link', () => {
     fireEvent.click(screen.getByRole('button', { name: t('en', 'install.row.prompt') }))
     expect(e.prompt).toHaveBeenCalledTimes(1)
     await vi.waitFor(() => expect(screen.queryAllByRole('button')).toHaveLength(0))
+  })
+})
+
+describe('after a session ended', () => {
+  afterEach(() => resetSessionEnded())
+
+  it('says nothing for a visitor who simply arrived, and that the session has ended after a 401 during a session', () => {
+    render(<LoginPage locale="en" />)
+    expect(screen.queryByText(t('en', 'login.sessionEnded'))).toBeNull()
+    act(() => markSessionEnded())
+    expect(screen.getByRole('alert').textContent).toBe('Your session has ended. Please sign in again.')
   })
 })

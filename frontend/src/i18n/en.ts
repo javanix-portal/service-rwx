@@ -14,8 +14,6 @@ export const en = {
   'settings.signOut': 'Sign out',
   'settings.signOutFailed': 'Could not sign out. Please try again.',
   'settings.about': 'About',
-  'settings.version': 'Version',
-  'settings.source': 'Source code',
   'settings.region': 'Language and timezone',
   'settings.language': 'Language',
   'settings.timezone': 'Timezone',

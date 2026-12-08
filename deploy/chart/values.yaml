@@ -43,7 +43,7 @@ resources:
   limits:
     memory: 448Mi
 
-# Empty: the image's JAVA_TOOL_OPTIONS (the flag set, defined once in deploy/Dockerfile) stays in force.
+# Empty: the image's JAVA_TOOL_OPTIONS (the whole flag set is in deploy/Dockerfile) stays in force.
 # When set it REPLACES that env var as a whole, so it must restate every flag: an operator escape hatch (for
 # example a production OOM) that avoids a rebuild.
 javaOpts: ""

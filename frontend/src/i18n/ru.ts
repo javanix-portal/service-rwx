@@ -16,8 +16,6 @@ export const ru: Messages = {
   'settings.signOut': 'Выйти',
   'settings.signOutFailed': 'Не удалось выйти. Попробуйте ещё раз.',
   'settings.about': 'О приложении',
-  'settings.version': 'Версия',
-  'settings.source': 'Исходный код',
   'settings.region': 'Язык и часовой пояс',
   'settings.language': 'Язык',
   'settings.timezone': 'Часовой пояс',

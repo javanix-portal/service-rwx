@@ -104,7 +104,7 @@ class PlatformTests {
                 Map.entry("default-src", Set.of("'self'")),
                 Map.entry("script-src", Set.of("'self'")),
                 Map.entry("style-src", Set.of("'self'", "'unsafe-inline'")),
-                Map.entry("img-src", union(Set.of("'self'", "data:", "https://avatars.githubusercontent.com", portal), covers)),
+                Map.entry("img-src", union(Set.of("'self'", "data:", "https://avatars.githubusercontent.com", portal, "https://*.example.com"), covers)),
                 Map.entry("font-src", Set.of("'self'", "data:")),
                 // the service worker fetches the covers: fetch() is checked against connect-src, not img-src
                 Map.entry("connect-src", union(Set.of("'self'", portal), covers)),

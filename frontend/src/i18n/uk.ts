@@ -16,8 +16,6 @@ export const uk: Messages = {
   'settings.signOut': 'Вийти',
   'settings.signOutFailed': 'Не вдалося вийти. Спробуйте ще раз.',
   'settings.about': 'Про застосунок',
-  'settings.version': 'Версія',
-  'settings.source': 'Вихідний код',
   'settings.region': 'Мова та часовий пояс',
   'settings.language': 'Мова',
   'settings.timezone': 'Часовий пояс',

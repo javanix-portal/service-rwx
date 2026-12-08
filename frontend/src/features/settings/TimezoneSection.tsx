@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { ApiClient } from '../../api/client'
 import { t, type Locale } from '../../i18n'
-import { SelectRow } from '@javanix-portal/widgets'
+import { SelectRow, SettingsAction, SettingsMessage } from '@javanix-portal/widgets'
 import { format } from '../../i18n/format'
 import { ApiError, isTimeZoneChosen, markTimeZoneChosen, useSettings, useUpdateSettings } from './useSettings'
 import { listTimeZones } from './timezones'
@@ -70,35 +70,22 @@ export function TimezoneRows({
         ))}
       </SelectRow>
       {loaded && device && device !== stored && (
-        <div className="border-separator border-t-[0.5px]">
-          <button
-            type="button"
-            disabled={update.isPending}
-            onClick={() => save(device)}
-            className="text-accent text-input min-h-11 w-full px-4 py-2 text-center focus-visible:outline-offset-[-2px] font-semibold active:opacity-70 disabled:opacity-60"
-          >
-            {format(t(locale, 'settings.timezoneUseDevice'), { zone: zoneLabel(device) })}
-          </button>
-        </div>
+        <SettingsAction disabled={update.isPending} onClick={() => save(device)}>
+          {format(t(locale, 'settings.timezoneUseDevice'), { zone: zoneLabel(device) })}
+        </SettingsAction>
       )}
       {keepUtcOffered && (
-        <div className="border-separator border-t-[0.5px]">
-          <button
-            type="button"
-            onClick={() => {
-              markTimeZoneChosen(userId)
-              setKept(true)
-            }}
-            className="text-accent text-input min-h-11 w-full px-4 py-2 text-center focus-visible:outline-offset-[-2px] font-semibold active:opacity-70"
-          >
-            {t(locale, 'settings.timezoneKeepUtc')}
-          </button>
-        </div>
+        <SettingsAction
+          onClick={() => {
+            markTimeZoneChosen(userId)
+            setKept(true)
+          }}
+        >
+          {t(locale, 'settings.timezoneKeepUtc')}
+        </SettingsAction>
       )}
       {update.isError && (
-        <p role="alert" className="text-danger bg-danger-bg text-body px-4 py-2">
-          {t(locale, invalid ? 'settings.timezoneInvalid' : 'settings.saveFailed')}
-        </p>
+        <SettingsMessage>{t(locale, invalid ? 'settings.timezoneInvalid' : 'settings.saveFailed')}</SettingsMessage>
       )}
     </>
   )

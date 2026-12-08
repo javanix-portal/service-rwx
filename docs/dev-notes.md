@@ -98,7 +98,7 @@ The service worker is off in `npm run dev`; it exists only in a production build
 3. Install: the install icon in the address bar, or Settings > App > "Install app" (the row exists only while the browser offers the install and the app is not installed; it disappears once installed). The installed window must open standalone.
 4. Offline: DevTools > Network > Offline, reload. The shell opens and shows "Can't reach the server"; images seen before still show, new ones show the book or movie placeholder. Navigation to `/api/...`, `/actuator/...` and `/oauth2/...` is never answered by the worker.
 5. Update: change anything in the frontend, rebuild it and restart `bootRun`, resume or reload the open tab: the toast "A new version is available" appears (the check runs on focus and when the network returns, at most every 30 minutes; DevTools > Service Workers "Update" forces it); Reload applies it. "Update on reload" and "Clear site data" in DevTools reset the state.
-6. The app icon is one SVG, `frontend/public/icon.svg` (a copy of `infrastructure/envs/local/apps-icons/rwx.svg`); there are no PNG icons and no generator script.
+6. The app icon is one SVG, `frontend/public/icon.svg` (the one source: the app switcher loads it from `/icon.svg` of this app, no copy in `infrastructure`); there are no PNG icons and no generator script.
 
 ## After the first deploy: iPhone checks
 

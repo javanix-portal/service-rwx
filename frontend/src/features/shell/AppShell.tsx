@@ -322,10 +322,11 @@ export function AppShell({ me, api, locale }: { me: Me; api?: ApiClient; locale:
   }
 
   const panes = (
-    // the table screens need more width than the phone column; the FAB offset follows --column-w
+    // the table screens need more width than the phone column; the FAB offset follows --column-w. Settings takes the whole
+    // content area, like the settings pages of skills and pinmap (the shared SettingsLayout sets no cap of its own).
     <div
       ref={column}
-      className={`mx-auto w-full max-w-[var(--column-w)] ${tab === 'settings' ? 'md:[--column-w:56rem]' : 'md:[--column-w:64rem]'}`}
+      className={`mx-auto w-full ${tab === 'settings' ? 'max-w-none' : 'max-w-[var(--column-w)] md:[--column-w:64rem]'}`}
     >
       {visited.includes('books') && (
         <TabPane active={tab === 'books'}>

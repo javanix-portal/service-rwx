@@ -1,10 +1,10 @@
+import { SettingsGroup } from '@javanix-portal/widgets'
 import { useState } from 'react'
 import type { ApiClient } from '../../api/client'
 import { t, type Locale } from '../../i18n'
 import { format } from '../../i18n/format'
 import { Spinner } from '../../components/Spinner'
 import { KeyDialog } from './KeyDialog'
-import { SettingsGroup } from './SettingsGroup'
 import { useDataSources, useSetDefaultDataSource, type DataSource, type ResourceType } from './useDataSources'
 
 const GROUPS: { list: 'books' | 'movies'; type: ResourceType }[] = [
@@ -22,7 +22,7 @@ export function SourcesSection({ api, locale }: { api?: ApiClient; locale: Local
 
   if (query.isPending) {
     return (
-      <SettingsGroup id="settings-sources" title={title}>
+      <SettingsGroup title={title}>
         <div role="status" className="text-ink-2 text-body flex min-h-12 items-center gap-2 px-4">
           <Spinner />
           {t(locale, 'sources.loading')}
@@ -32,7 +32,7 @@ export function SourcesSection({ api, locale }: { api?: ApiClient; locale: Local
   }
   if (!query.sources) {
     return (
-      <SettingsGroup id="settings-sources" title={title}>
+      <SettingsGroup title={title}>
         <div className="flex min-h-12 flex-wrap items-center justify-between gap-2 px-4 py-1">
           <p role="alert" className="text-danger text-body">
             {t(locale, 'sources.loadFailed')}
@@ -50,8 +50,8 @@ export function SourcesSection({ api, locale }: { api?: ApiClient; locale: Local
   }
   const lists = query.sources
   return (
-    <SettingsGroup id="settings-sources" title={title}>
-      {GROUPS.map(({ list, type }, gi) => {
+    <SettingsGroup title={title}>
+      {GROUPS.map(({ list, type }) => {
         const items = lists[list]
         if (items.length === 0) return null
         const groupName = t(locale, list === 'books' ? 'sources.books' : 'sources.movies')
@@ -59,7 +59,7 @@ export function SourcesSection({ api, locale }: { api?: ApiClient; locale: Local
         const showDefault = items.length >= 2
         const groupFailed = setDefault.isError && setDefault.variables?.resourceType === type
         return (
-          <div key={list} className={gi > 0 ? rowBorder : undefined}>
+          <div key={list}>
             <h3 id={headingId} className="text-foot text-ink-2 px-4 pt-3 pb-1 font-semibold">
               {groupName}
             </h3>

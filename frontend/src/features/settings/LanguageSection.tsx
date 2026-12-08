@@ -1,5 +1,5 @@
 import type { ApiClient } from '../../api/client'
-import { SelectRow } from '@javanix-portal/widgets'
+import { SelectRow, SettingsMessage } from '@javanix-portal/widgets'
 import { t, type Locale } from '../../i18n'
 import { useUpdateSettings } from './useSettings'
 
@@ -27,11 +27,7 @@ export function LanguageRow({ api, locale }: { api?: ApiClient; locale: Locale }
           </option>
         ))}
       </SelectRow>
-      {update.isError && (
-        <p role="alert" className="text-danger bg-danger-bg text-body px-4 py-2">
-          {t(locale, 'settings.saveFailed')}
-        </p>
-      )}
+      {update.isError && <SettingsMessage>{t(locale, 'settings.saveFailed')}</SettingsMessage>}
     </>
   )
 }

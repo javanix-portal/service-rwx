@@ -57,13 +57,13 @@ afterEach(() => {
 })
 
 describe('AppShell', () => {
-  it('table tabs widen the column to 64rem from md, Settings to 56rem', async () => {
+  it('table tabs widen the column to 64rem from md, Settings is not capped', async () => {
     mount()
     const cap = screen.getByRole('main').firstElementChild as HTMLElement
     expect(cap.className).toContain('md:[--column-w:64rem]')
     fireEvent.click(tabs().getByRole('button', { name: 'Settings' }))
     await screen.findByRole('heading', { name: 'Settings', level: 1 })
-    expect(cap.className).toContain('md:[--column-w:56rem]')
+    expect(cap.className).toContain('max-w-none')
     expect(cap.className).not.toContain('64rem')
   })
 

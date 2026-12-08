@@ -8,7 +8,7 @@ Owner decisions taken as given: one sidebar section "Media" with Books / Movies;
 
 ## 1. Four widths
 
-Sidebar is 14rem (224px). The scroll area is the viewport minus the sidebar. Tables sit in a column capped at `--column-w` = 64rem (1024px), centered, with the 16px page gutter inside it. Add, detail and every dialog keep their own widths. Settings keeps 36rem below `md` and takes 56rem from `md` (section 15, which supersedes "Settings stays 36rem" in sections 7 and 10).
+Sidebar is 14rem (224px). The scroll area is the viewport minus the sidebar. Tables sit in a column capped at `--column-w` = 64rem (1024px), centered, with the 16px page gutter inside it. Add, detail and every dialog keep their own widths. Settings keeps 36rem below `md` and took 56rem from `md`, now the whole content area (section 15, which supersedes "Settings stays 36rem" in sections 7 and 10).
 
 | Viewport | Scroll area | Table width | Books columns | Movies columns | Subscriptions / Licenses |
 |---|---|---|---|---|---|
@@ -271,7 +271,7 @@ Phones (below `md`) are untouched. No new token, string or component except thos
 
 **Decisions**
 1. **One column, not a grid, not master-detail.** Six groups, five of them one to three rows: a section index (master-detail) would be navigation for a page that fits in about 1.6 screens and costs a state machine, a route and a second scroll; a two-column grid puts the tall Sources group beside short ones and leaves holes. The scroll stays the index. (Rejected, with reason: owner's "no over-organization".)
-2. **Width 56rem (896px), centered**: `md:[--column-w:56rem]` for the settings tab only, 16px gutter inside. Narrower than the 64rem table column on purpose: a settings row pairs a label with one control, and past about 900px the eye travels too far between them (the same argument as section 1). 1920 does not stretch (336+px margins each side, same as the tables).
+2. **Width: the whole content area (owner, 2026-12-08, supersedes 56rem)**: the settings tab has no column cap (`max-w-none` in `AppShell`), so it matches the settings pages of skills and pinmap, which use the shared `SettingsLayout` from `@javanix-portal/widgets` (no cap of its own since 0.3.6). The earlier decision was 56rem: `md:[--column-w:56rem]` for the settings tab only, 16px gutter inside. Narrower than the 64rem table column on purpose: a settings row pairs a label with one control, and past about 900px the eye travels too far between them (the same argument as section 1). 1920 does not stretch (336+px margins each side, same as the tables).
 3. **Headings stay above the card at every width** (`text-foot uppercase text-ink-2`, as on the phone). A heading rail was built and dropped (owner, 2026-11-20: too much empty space). The page title `h1` stays above.
 4. **Card**: unchanged (`bg-surface rounded-card`, 0.5px hairlines). Rows are 48px, controls 44px; one density as everywhere. No shadow.
 5. **Row grammar at `md`+** (all existing strings):

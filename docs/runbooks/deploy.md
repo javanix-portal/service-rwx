@@ -56,7 +56,7 @@ Expected: `Pushed: ghcr.io/davydov-vyacheslav/charts/rwx:<X.Y.Z>`. A packaged ch
 
 ## 4. Deploy
 
-Release first: from the portal repository `scripts/release.sh rwx <major|minor|patch>` computes the next version and pushes the tag `vX.Y.Z` (runbook `infrastructure/docs/runbooks/release.md`); CI then publishes the image `X.Y.Z`.
+Release first: Actions > `release` > Run workflow (the Release button, guide `internal-ci/docs/release.md`) opens a pull request that turns `## [Unreleased]` into the entry of the next version; merging it makes the tag `vX.Y.Z`, and CI then publishes the image `X.Y.Z`.
 
 1. Install the version. Never `edge`, never a moving tag. The kube context must be the VPS (check `kubectl config current-context`); the values file is the production one (section 2, item 4):
 

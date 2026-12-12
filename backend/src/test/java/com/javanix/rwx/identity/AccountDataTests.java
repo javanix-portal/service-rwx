@@ -2,6 +2,7 @@ package com.javanix.rwx.identity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.javanix.portal.identity.AccountErasure;
 import com.javanix.rwx.datasource.internal.provider.persistence.UserSourceKeyRepository;
 import com.javanix.rwx.identity.internal.persistence.CredentialRepository;
 import com.javanix.rwx.identity.internal.persistence.UserRepository;
@@ -33,6 +34,7 @@ class AccountDataTests {
     @Autowired UserSettingsRepository settings;
     @Autowired FindByIndexNameSessionRepository<?> sessionsByUser;
     @Autowired UserSourceKeyRepository keys;
+    @Autowired AccountErasure erasure;
 
     private static final String SECRET_KEY = "eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJhY2NvdW50In0.account_secret_key_0123456789";
 
@@ -64,6 +66,50 @@ class AccountDataTests {
         assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findByUserId(f.b().id())).isPresent();
         api.as(f.b()).get("/api/v1/me").expect(200);
+    }
+
+    @Test
+    void erasureByTheIdpSubjectRemovesThatUsersRowsAndSessionsOnly() {
+        var f = users.two();
+        var otherDevice = users.sessionFor(f.a().id());
+        for (var user : new TestUsers.TestUser[] {f.a(), f.b()}) {
+            seedDataSources(user);
+        }
+        assertThat(dataSourceRows(f.a())).isEqualTo(3);
+
+        // the test users' credential external_id is the user id, as the IdP sub is
+        erasure.erase(f.a().id().toString());
+
+        for (var table : tablesWithUserId()) {
+            assertThat(jdbc.sql("select count(*) from " + table + " where user_id = ?").param(f.a().id())
+                    .query(Integer.class).single()).as(table).isZero();
+        }
+        assertThat(userRepository.existsById(f.a().id())).isFalse();
+        assertThat(credentials.findByUserId(f.a().id())).isEmpty();
+        assertThat(sessionsByUser.findByPrincipalName(f.a().id().toString())).isEmpty();
+        api.as(f.a()).get("/api/v1/me").expect(401);
+        api.as(otherDevice).get("/api/v1/me").expect(401);
+
+        assertThat(dataSourceRows(f.b())).as("the other user's data source rows").isEqualTo(3);
+        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
+        assertThat(settings.findByUserId(f.b().id())).isPresent();
+        api.as(f.b()).get("/api/v1/me").expect(200);
+    }
+
+    @Test
+    void erasureIsIdempotentAndAnUnknownSubjectIsANoOp() {
+        var f = users.two();
+        seedDataSources(f.b());
+
+        erasure.erase(java.util.UUID.randomUUID().toString());
+        erasure.erase("not-a-uuid");
+        assertThat(userRepository.existsById(f.a().id())).isTrue();
+        assertThat(userRepository.existsById(f.b().id())).isTrue();
+
+        erasure.erase(f.a().id().toString());
+        erasure.erase(f.a().id().toString());
+        assertThat(userRepository.existsById(f.a().id())).isFalse();
+        assertThat(dataSourceRows(f.b())).isEqualTo(3);
     }
 
     @Test

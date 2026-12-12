@@ -1,26 +1,31 @@
-import { useRef } from 'react'
-import type { ApiClient } from '../../api/client'
+import { useRef, useState } from 'react'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { t, type Locale } from '../../i18n'
-import { useDeleteAccount } from './useAccountData'
+import { deleteAccount } from './useAccountData'
 
-/** Permanent-deletion confirmation. Stays open with an inline error when the request fails. */
-export function DeleteAccountDialog({
-  api,
-  locale,
-  onCancel,
-}: {
-  api?: ApiClient
-  locale: Locale
-  onCancel: () => void
-}) {
-  const del = useDeleteAccount(api)
-  // the query-state flag lags a tick behind a tap; this ref makes a double tap send one request
+/**
+ * The only confirmation of the portal-wide account deletion. Confirming sends `POST /account/delete`; on success the page is
+ * left for the returned redirect (or `/`) and the dialog stays busy until it unloads (no sign-in flash). On failure nothing
+ * was deleted: the dialog is enabled again with an error and a retry is possible. Not `DELETE /api/v1/me`.
+ */
+export function DeleteAccountDialog({ locale, onCancel }: { locale: Locale; onCancel: () => void }) {
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  // the state flag lags a tick behind a tap; this ref makes a double tap send one request
   const inFlight = useRef(false)
-  function confirm() {
+  async function confirm() {
     if (inFlight.current) return
     inFlight.current = true
-    del.mutate(undefined, { onSettled: () => (inFlight.current = false) })
+    setBusy(true)
+    setFailed(false)
+    try {
+      const to = await deleteAccount()
+      window.location.assign(to)
+    } catch {
+      inFlight.current = false
+      setBusy(false)
+      setFailed(true)
+    }
   }
   return (
     <ConfirmDialog
@@ -28,9 +33,9 @@ export function DeleteAccountDialog({
       body={t(locale, 'settings.deleteBody')}
       confirmLabel={t(locale, 'settings.deleteConfirm')}
       cancelLabel={t(locale, 'settings.cancel')}
-      pending={del.isPending}
-      error={del.isError ? t(locale, 'settings.deleteFailed') : undefined}
-      onConfirm={confirm}
+      pending={busy}
+      error={failed ? t(locale, 'settings.deleteFailed') : undefined}
+      onConfirm={() => void confirm()}
       onCancel={onCancel}
     />
   )

@@ -1,6 +1,7 @@
 package com.javanix.rwx.identity.internal;
 
 import com.javanix.portal.identity.AccountDisabledException;
+import com.javanix.portal.identity.AccountErasure;
 import com.javanix.portal.identity.ExternalProfile;
 import com.javanix.portal.identity.PortalAccounts;
 import com.javanix.rwx.identity.UserCreatedEvent;
@@ -20,10 +21,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Everything identity does to an account: login-or-create (the library's sign-in calls it through {@link PortalAccounts}),
- * profile, delete.
+ * profile, delete, and the erasure the identity provider asks for when the user deleted the portal account.
  */
 @Service
-public class AccountService implements PortalAccounts {
+public class AccountService implements PortalAccounts, AccountErasure {
 
     private final UserRepository users;
     private final CredentialRepository credentials;
@@ -87,6 +88,19 @@ public class AccountService implements PortalAccounts {
     public void delete(UUID userId) {
         sessions.findByPrincipalName(userId.toString()).keySet().forEach(sessions::deleteById);
         users.deleteById(userId);
+    }
+
+    /**
+     * The identity provider deleted the portal account: erases what this app holds about it, with the same effect as
+     * {@code DELETE /api/v1/me} (the user row and, by cascade, every user-owned table; every session). Keyed by the
+     * {@code oidc} credential's {@code external_id}, which is the IdP {@code sub}. Idempotent: an unknown {@code sub}
+     * (never signed in here, or already erased) changes nothing. It owns its transaction (the library calls it outside one);
+     * a failure rolls everything back and propagates, so the library answers 500 and the identity provider retries.
+     */
+    @Override
+    @Transactional
+    public void erase(String sub) {
+        credentials.findByTypeAndExternalId(CredentialEntity.TYPE, sub).ifPresent(c -> delete(c.getUserId()));
     }
 
     private static String firstNonNull(String first, String second, String fallback) {

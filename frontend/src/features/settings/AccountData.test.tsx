@@ -1,8 +1,8 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { CSRF_COOKIE, CSRF_HEADER } from '@javanix-portal/widgets'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { authSignal } from '../../api/client'
 import { t } from '../../i18n'
-import { ME_KEY } from '../identity/useMe'
 import { ME, json, mountSettings as mount } from '../../test/fixtures'
 import { fileNameFromDisposition } from './useAccountData'
 
@@ -103,6 +103,20 @@ describe('fileNameFromDisposition', () => {
 })
 
 describe('Delete account', () => {
+  let assign: ReturnType<typeof vi.fn>
+  let deleteFetch: ReturnType<typeof vi.fn>
+  beforeEach(() => {
+    assign = vi.fn()
+    vi.stubGlobal('location', { ...window.location, assign })
+    document.cookie = `${CSRF_COOKIE}=tok-1`
+    deleteFetch = vi.fn(async () => json({ redirect: 'https://idp.example/goodbye' }))
+    vi.stubGlobal('fetch', deleteFetch)
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    document.cookie = `${CSRF_COOKIE}=; Max-Age=0`
+  })
+
   const open = () => fireEvent.click(screen.getByRole('button', { name: 'Delete account' }))
   const dialog = () => screen.getByRole('alertdialog')
 
@@ -132,96 +146,120 @@ describe('Delete account', () => {
     expect(calls).toHaveLength(0)
   })
 
-  it('confirm sends DELETE with CSRF, clears rwx.* keys and signs out', async () => {
-    localStorage.setItem('rwx.tz.chosen.u1', '1')
+  const confirmButton = () => screen.getByRole('button', { name: /Delete permanently/ }) as HTMLButtonElement
+  const sent = () => deleteFetch.mock.calls as [string, RequestInit][]
+
+  it('confirm POSTs /account/delete with the CSRF header, then goes to the redirect and stays busy', async () => {
     localStorage.setItem('rwx.list.books', 'x')
-    localStorage.setItem('other', 'keep')
-    const { calls, qc } = mount(() => new Response(null, { status: 204 }))
+    const { calls } = mount(() => json(ME))
     open()
-    fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }))
-    await waitFor(() => expect(authSignal.isSignedOut()).toBe(true))
-    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeTruthy()
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(calls).toHaveLength(1)
-    expect(calls[0]!.method).toBe('DELETE')
-    expect(new URL(calls[0]!.url).pathname).toBe('/api/v1/me')
-    expect(calls[0]!.headers.get('X-XSRF-TOKEN')).toBe('tok')
-    expect(localStorage.getItem('rwx.tz.chosen.u1')).toBeNull()
-    expect(localStorage.getItem('rwx.list.books')).toBeNull()
-    expect(localStorage.getItem('other')).toBe('keep')
-    expect(qc.getQueryData(ME_KEY)).toBeUndefined()
-  })
-
-  it('500 keeps the dialog open with an inline error, retry is possible, nothing cleared', async () => {
-    localStorage.setItem('rwx.a', '1')
-    let n = 0
-    const { calls } = mount(() => (++n === 1 ? json({ code: 'boom' }, 500) : new Response(null, { status: 204 })))
-    open()
-    fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }))
-    expect((await screen.findByRole('alert')).textContent).toBe(t('en', 'settings.deleteFailed'))
-    expect(dialog()).toBeTruthy()
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://idp.example/goodbye'))
+    expect(assign).toHaveBeenCalledTimes(1)
+    expect(sent()).toHaveLength(1)
+    const [url, init] = sent()[0]!
+    expect(url).toBe('/account/delete')
+    expect(init.method).toBe('POST')
+    expect(init.credentials).toBe('same-origin')
+    expect((init.headers as Record<string, string>)[CSRF_HEADER]).toBe('tok-1')
+    expect(confirmButton().disabled).toBe(true)
+    expect(confirmButton().querySelector('.animate-spin')).toBeTruthy()
     expect(authSignal.isSignedOut()).toBe(false)
-    expect(localStorage.getItem('rwx.a')).toBe('1')
-    fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }))
-    await waitFor(() => expect(authSignal.isSignedOut()).toBe(true))
-    expect(calls).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    // the app API is not used: no DELETE /api/v1/me, no other write
+    expect(calls.filter((c) => c.method !== 'GET')).toHaveLength(0)
+    expect(localStorage.getItem('rwx.list.books')).toBe('x')
   })
 
-  it('double click sends one request and confirm is disabled while pending', async () => {
-    let release: () => void = () => {}
-    const gate = new Promise<void>((r) => (release = r))
-    const { calls } = mount(async () => {
-      await gate
-      return new Response(null, { status: 204 })
-    })
+  it('a null redirect goes to /', async () => {
+    deleteFetch.mockResolvedValue(json({ redirect: null }))
+    mount(() => json(ME))
     open()
-    const confirm = screen.getByRole('button', { name: 'Delete permanently' }) as HTMLButtonElement
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+    expect(confirmButton().disabled).toBe(true)
+  })
+
+  it('a same-origin path is followed; an unsafe redirect becomes /', async () => {
+    deleteFetch.mockResolvedValueOnce(json({ redirect: '/bye' }))
+    mount(() => json(ME))
+    open()
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/bye'))
+    cleanup()
+    assign.mockClear()
+    deleteFetch.mockResolvedValueOnce(json({ redirect: 'javascript:alert(1)' }))
+    mount(() => json(ME))
+    open()
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/'))
+  })
+
+  it('failure keeps the dialog open with the error, re-enables it and a retry sends a new request', async () => {
+    deleteFetch.mockResolvedValueOnce(json({ error: 'idp_unreachable' }, 502))
+    mount(() => json(ME))
+    open()
+    fireEvent.click(confirmButton())
+    expect((await screen.findByRole('alert')).textContent).toBe(t('en', 'settings.deleteFailed'))
+    expect(assign).not.toHaveBeenCalled()
+    expect(dialog()).toBeTruthy()
+    expect(confirmButton().disabled).toBe(false)
+    expect((screen.getByRole('button', { name: 'Cancel' }) as HTMLButtonElement).disabled).toBe(false)
+    fireEvent.click(confirmButton())
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('https://idp.example/goodbye'))
+    expect(sent()).toHaveLength(2)
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('a network error is a failure too', async () => {
+    deleteFetch.mockRejectedValueOnce(new TypeError('offline'))
+    mount(() => json(ME))
+    open()
+    fireEvent.click(confirmButton())
+    expect((await screen.findByRole('alert')).textContent).toBe(t('en', 'settings.deleteFailed'))
+    expect(assign).not.toHaveBeenCalled()
+  })
+
+  it('a double tap sends one request; Cancel, Escape and the scrim are ignored while in flight and after success', async () => {
+    let release: (r: Response) => void = () => {}
+    deleteFetch.mockReturnValue(new Promise<Response>((r) => (release = r)))
+    mount(() => json(ME))
+    open()
+    const confirm = confirmButton()
     fireEvent.click(confirm)
     fireEvent.click(confirm)
     await waitFor(() => expect(confirm.disabled).toBe(true))
     fireEvent.click(confirm)
-    release()
-    await waitFor(() => expect(authSignal.isSignedOut()).toBe(true))
-    expect(await screen.findByRole('link', { name: 'Sign in' })).toBeTruthy()
-    expect(calls).toHaveLength(1)
-  })
-
-  it('while the DELETE is in flight Cancel, Escape and the scrim are ignored; after a failure they work again', async () => {
-    let release: () => void = () => {}
-    const gate = new Promise<void>((r) => (release = r))
-    const { calls } = mount(async () => {
-      await gate
-      return json({ code: 'boom' }, 500)
-    })
-    open()
-    fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }))
     const cancel = screen.getByRole('button', { name: 'Cancel' }) as HTMLButtonElement
-    await waitFor(() => expect(cancel.disabled).toBe(true))
-    expect((screen.getByRole('button', { name: 'Delete permanently' }) as HTMLButtonElement).disabled).toBe(true)
+    expect(cancel.disabled).toBe(true)
     fireEvent.click(cancel)
     fireEvent.keyDown(dialog(), { key: 'Escape' })
     fireEvent.click(dialog().parentElement!.firstElementChild!)
     expect(dialog()).toBeTruthy()
-    await waitFor(() => expect(dialog().contains(document.activeElement)).toBe(true))
-    expect(document.activeElement).not.toBe(document.body)
-    expect(screen.getByRole('button', { name: /Delete permanently/ }).querySelector('.animate-spin')).toBeTruthy()
-    release()
-    await screen.findByRole('alert')
-    expect(cancel.disabled).toBe(false)
-    expect(screen.getByRole('button', { name: 'Delete permanently' }).querySelector('.animate-spin')).toBeNull()
-    fireEvent.keyDown(dialog(), { key: 'Escape' })
-    expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(calls).toHaveLength(1)
+    expect(sent()).toHaveLength(1)
+    release(json({ redirect: null }))
+    await waitFor(() => expect(assign).toHaveBeenCalledTimes(1))
+    fireEvent.click(confirm)
+    expect(sent()).toHaveLength(1)
+    expect(dialog()).toBeTruthy()
   })
 
-  it('after a failed delete focus returns to Cancel and Escape closes the dialog', async () => {
-    mount(() => json({ code: 'boom' }, 500))
+  it('says it covers the whole portal, that export is per app and that deletion is immediate (en, ru, uk)', () => {
+    mount(() => json(ME))
     open()
-    fireEvent.click(screen.getByRole('button', { name: 'Delete permanently' }))
-    await screen.findByRole('alert')
-    const cancel = screen.getByRole('button', { name: 'Cancel' })
-    await waitFor(() => expect(document.activeElement).toBe(cancel))
-    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
-    expect(screen.queryByRole('alertdialog')).toBeNull()
+    const text = dialog().textContent!
+    for (const s of [
+      'whole Javanix portal',
+      'RWX, Skill Tree and Pin-map',
+      'cannot be undone',
+      'only RWX data',
+      'right after you confirm',
+    ])
+      expect(text).toContain(s)
+    for (const l of ['ru', 'uk'] as const) {
+      expect(t(l, 'settings.deleteBody')).not.toBe(t('en', 'settings.deleteBody'))
+      expect(t(l, 'settings.deleteBody')).toContain('Skill Tree')
+    }
   })
 })

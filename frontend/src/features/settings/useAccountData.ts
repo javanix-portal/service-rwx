@@ -1,5 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { authSignal, client as defaultClient, type ApiClient } from '../../api/client'
+import { useMutation } from '@tanstack/react-query'
+import { safeRedirect } from '@javanix-portal/widgets'
+import { CSRF_HEADER, client as defaultClient, readCsrfCookie, type ApiClient } from '../../api/client'
 
 /** File name from a `Content-Disposition` header (`filename*` first), or null when absent or unusable. */
 export function fileNameFromDisposition(header: string | null): string | null {
@@ -60,31 +61,27 @@ export function useExportData(api: ApiClient = defaultClient) {
   })
 }
 
-function clearDeviceState() {
-  try {
-    const keys: string[] = []
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i)
-      if (k?.startsWith('rwx.')) keys.push(k)
-    }
-    keys.forEach((k) => localStorage.removeItem(k))
-  } catch {
-    // storage unavailable: nothing to clear
-  }
-}
+/** Account deletion endpoint of the shared identity library (same origin). */
+export const ACCOUNT_DELETE_PATH = '/account/delete'
 
-/** `DELETE /me`; on 204 (or 401: already signed out) clear device-local state and show the landing page. */
-export function useDeleteAccount(api: ApiClient = defaultClient) {
-  const qc = useQueryClient()
-  return useMutation({
-    mutationFn: async () => {
-      const { response } = await api.DELETE('/api/v1/me')
-      if (!response.ok && response.status !== 401) throw new Error(`deleteMe ${response.status}`)
-    },
-    onSuccess: () => {
-      qc.clear()
-      clearDeviceState()
-      authSignal.raise()
-    },
+/**
+ * `POST /account/delete` (session cookie, CSRF header from the `XSRF-TOKEN` cookie). 200 `{"redirect": url | null}` means the
+ * IdP has erased the identity (this app's data follows by back-channel); resolves to where to go next (`safeRedirect`: an
+ * http(s) or same-origin URL, else `/`). Any non-2xx or network failure rejects: nothing was deleted.
+ */
+export async function deleteAccount(fetchFn: typeof fetch = (...a) => fetch(...a)): Promise<string> {
+  const token = readCsrfCookie()
+  const res = await fetchFn(ACCOUNT_DELETE_PATH, {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { Accept: 'application/json', ...(token ? { [CSRF_HEADER]: token } : {}) },
   })
+  if (!res.ok) throw new Error(`delete ${res.status}`)
+  let redirect: unknown = null
+  try {
+    redirect = ((await res.json()) as { redirect?: unknown } | null)?.redirect
+  } catch {
+    // an unreadable body after a 2xx still means deleted: go home
+  }
+  return typeof redirect === 'string' && redirect ? safeRedirect(redirect) : '/'
 }

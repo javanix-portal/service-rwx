@@ -21,7 +21,7 @@ export function AccountDataSection({ api, locale }: { api?: ApiClient; locale: L
       <SettingsAction tone="danger" onClick={() => setConfirming(true)}>
         {t(locale, 'settings.delete')}
       </SettingsAction>
-      {confirming && <DeleteAccountDialog api={api} locale={locale} onCancel={() => setConfirming(false)} />}
+      {confirming && <DeleteAccountDialog locale={locale} onCancel={() => setConfirming(false)} />}
     </SettingsGroup>
   )
 }

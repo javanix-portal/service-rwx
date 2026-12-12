@@ -28,10 +28,10 @@ export const en = {
   'settings.delete': 'Delete account',
   'settings.deleteTitle': 'Delete your account?',
   'settings.deleteBody':
-    'This is permanent. Your account and all your books, movies and settings will be removed and cannot be restored.',
+    'This deletes your account in the whole Javanix portal (RWX, Skill Tree and Pin-map), not just this app. It cannot be undone. "Export my data" saves only RWX data, so export each app you use first. The deletion happens right after you confirm, then you are taken to the portal page.',
   'settings.deleteConfirm': 'Delete permanently',
   'settings.cancel': 'Cancel',
-  'settings.deleteFailed': 'Could not delete the account. Nothing was changed.',
+  'settings.deleteFailed': 'Could not delete the account. Nothing was deleted; try again.',
   // Menu names in steps 2 and 3 are unverified on a real iPhone in this language (docs/TODO.md)
   'install.row.ios': 'Add to Home Screen',
   'install.row.prompt': 'Install app',

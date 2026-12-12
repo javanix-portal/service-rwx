@@ -5,6 +5,8 @@ The version of a release is its git tag (`vX.Y.Z`), made when the pull request o
 ## [Unreleased]
 
 - Privacy Policy and Terms of Use links on the sign-in screen and in Settings > About, from the portal's `apps.json`. `GET /api/v1/portal` is now readable without a session. Needs a `@javanix-portal/widgets` release.
+- "Delete account" is portal-wide (RWX, Skill Tree, Pin-map). The dialog is the only confirmation: on confirm the app sends `POST /account/delete` (CSRF header); the identity service has erased the account when it answers 200, then the app goes to the returned redirect (or `/`). On failure the dialog stays open with an error and nothing was deleted. `DELETE /api/v1/me` stays as an API but the UI no longer calls it.
+- RWX data is erased when the identity service reports the portal account deleted (`AccountErasure`).
 
 ## [0.2.8] (2026-12-11)
 

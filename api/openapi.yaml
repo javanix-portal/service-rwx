@@ -795,7 +795,8 @@ paths:
       tags: [portal]
       operationId: getPortal
       summary: Get the portal runtime configuration
-      description: The public URL of the portal's `apps.json` for the app switcher, from the deployment setting `portal.apps-url`. `appsUrl` is null when the deployment has no switcher.
+      description: Public (no session; the signed-out screen needs it to find `apps.json`). The public URL of the portal's `apps.json` (`portal.apps-url`), from which the client reads the app switcher list and the portal-wide legal links (privacy policy, terms of use). `appsUrl` is null when the deployment has no switcher. Contains nothing about users.
+      security: []
       responses:
         '200':
           description: Portal configuration
@@ -803,8 +804,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Portal'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
 
   # ===== ME =====
   /api/v1/me:

@@ -1,4 +1,4 @@
-import { SessionEndedNotice, SignInLink } from '@javanix-portal/widgets'
+import { PortalLegalLinks, SessionEndedNotice, SignInLink, labelsByLocale } from '@javanix-portal/widgets'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { t, type Locale } from '../../i18n'
 import { InstallSheet } from '../../pwa/InstallSheet'
@@ -41,7 +41,7 @@ const subscribeOnline = (listener: () => void) => {
  * Signed out: the app shell without access. From `md` a decorative header strip and sidebar frame the panel; phones show
  * the panel alone. The location hash is never read or written here, a deep link is simply ignored.
  */
-export function LoginPage({ error, locale }: { error?: boolean; locale: Locale }) {
+export function LoginPage({ error, locale, appsUrl }: { error?: boolean; locale: Locale; appsUrl?: string }) {
   const online = useSyncExternalStore(subscribeOnline, () => navigator.onLine)
   const { mode, promptInstall } = useInstall()
   const [redirecting, setRedirecting] = useState(false)
@@ -107,6 +107,7 @@ export function LoginPage({ error, locale }: { error?: boolean; locale: Locale }
             </button>
           )}
           {steps && <InstallSheet locale={locale} onClose={() => setSteps(false)} />}
+          {appsUrl && <PortalLegalLinks appsUrl={appsUrl} labels={labelsByLocale[locale]} className="text-foot" />}
         </main>
       </DecorativeFrame>
     </div>

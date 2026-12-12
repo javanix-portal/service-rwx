@@ -12,7 +12,7 @@ export const LICENCE = 'AGPL-3.0-or-later'
  * the licence and the link to the source code. No Server version row: the backend has no version endpoint (unlike
  * skills and pinmap, which have `GET /info`).
  */
-export function AboutSection({ locale }: { locale: Locale }) {
+export function AboutSection({ locale, appsUrl }: { locale: Locale; appsUrl?: string }) {
   const version = import.meta.env.VITE_APP_VERSION || 'dev'
   return (
     <AboutGroup
@@ -21,6 +21,7 @@ export function AboutSection({ locale }: { locale: Locale }) {
       version={version}
       licence={LICENCE}
       sourceUrl={SOURCE_URL}
+      appsUrl={appsUrl}
       labels={labelsByLocale[locale]}
     />
   )

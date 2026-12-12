@@ -4,6 +4,7 @@ import { useLocale, useSyncTimeZone } from './features/settings/useSettings'
 import { AppIcon, LoginPage, panelClass, splashOffset } from './features/identity/LoginPage'
 import { t } from './i18n'
 import { AppShell } from './features/shell/AppShell'
+import { useAppsUrl } from './features/shell/usePortal'
 import type { ApiClient } from './api/client'
 
 export default function App({ api }: { api?: ApiClient }) {
@@ -12,6 +13,8 @@ export default function App({ api }: { api?: ApiClient }) {
   const userId = signedOut ? undefined : me?.id
   useSyncTimeZone(userId, api)
   const locale = useLocale(api, !!userId)
+  // the sign-in screen's legal links need the apps.json address while signed out
+  const appsUrl = useAppsUrl(signedOut || (!isPending && !me), api)
   // read the one-shot ?error= once, then drop it from the URL
   const [error] = useState(() => new URLSearchParams(window.location.search).has('error'))
   useEffect(() => {
@@ -58,7 +61,7 @@ export default function App({ api }: { api?: ApiClient }) {
     )
   }
   if (signedOut || !me) {
-    return <LoginPage error={error} locale={locale} />
+    return <LoginPage error={error} locale={locale} appsUrl={appsUrl} />
   }
   return <AppShell me={me} api={api} locale={locale} />
 }

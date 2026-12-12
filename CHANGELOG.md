@@ -1,8 +1,10 @@
 # Changelog
 
-The version of a release is its git tag (`vX.Y.Z`), made when the pull request of the Release button (Actions > release) is merged; write the notes under `## [Unreleased]`; the history before `v0.1.0` is in git.
+The version of a release is its git tag (`vX.Y.Z`), made when the pull request of the Release button (Actions > release) is merged; write the notes under `
 
 ## [Unreleased]
+
+- Privacy Policy and Terms of Use links on the sign-in screen and in Settings > About, from the portal's `apps.json`. `GET /api/v1/portal` is now readable without a session. Needs a `@javanix-portal/widgets` release.
 
 ## [0.2.8] (2026-12-11)
 

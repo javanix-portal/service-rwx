@@ -69,13 +69,15 @@ export function mountSettings(
     fetch: async (input, init) => {
       const req = new Request(input, init)
       const path = new URL(req.url).pathname
-      const reading = req.method === 'GET' && (path === '/api/v1/me' || path === '/api/v1/settings')
+      const reading =
+        req.method === 'GET' && (path === '/api/v1/me' || path === '/api/v1/settings' || path === '/api/v1/portal')
       if (!reading) calls.push(req)
       if (path === '/api/v1/auth/logout') {
         loggedOut = true
         return logoutResponse()
       }
       if (reading && path === '/api/v1/me') return loggedOut ? json({ code: 'unauthorized' }, 401) : json(me)
+      if (reading && path === '/api/v1/portal') return json({ appsUrl: null })
       if (reading) return json(current)
       return handler(req)
     },

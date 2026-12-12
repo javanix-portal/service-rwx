@@ -21,7 +21,13 @@ class PortalTests {
     }
 
     @Test
-    void anonymousIsProblem401() {
-        api.get("/api/v1/portal").expectProblem(401, "unauthorized");
+    void anonymousReadsTheSameConfiguration() {
+        var res = api.get("/api/v1/portal").expect(200);
+        assertThat(res.<String>json("$.appsUrl")).isEqualTo("https://auth.example.com/apps.json");
+    }
+
+    @Test
+    void anonymousStillCannotReachOtherApiPaths() {
+        api.get("/api/v1/me").expectProblem(401, "unauthorized");
     }
 }

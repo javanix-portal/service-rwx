@@ -46,9 +46,12 @@ spring:
 # the OIDC login, the session cookie and the security headers from com.javanix.portal:identity. What differs here:
 portal:
   security:
+    # readable without a session: the portal configuration (the apps.json URL, public static data, nothing about users); the
+    # signed-out screen needs it to find apps.json, which carries the portal's legal links
+    public-get: /api/v1/portal
     # the covers: the page loads them (img-src) and the service worker fetches them for its cache (connect-src; fetch() is
     # checked against connect-src, every redirect hop too), so the hosts are in both; the worker and the manifest are
-    # the app's own origin. No path is readable without a session.
+    # the app's own origin. No API path is readable without a session except public-get.
     csp:
       img-src: https://covers.openlibrary.org, https://archive.org, https://*.archive.org, https://image.tmdb.org
       connect-src: https://covers.openlibrary.org, https://archive.org, https://*.archive.org, https://image.tmdb.org

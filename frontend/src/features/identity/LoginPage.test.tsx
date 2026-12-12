@@ -164,3 +164,33 @@ describe('after a session ended', () => {
     expect(screen.getByRole('alert').textContent).toBe('Your session has ended. Please sign in again.')
   })
 })
+
+describe('legal links', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("shows the portal's Privacy Policy and Terms of Use links from apps.json", async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            version: 1,
+            apps: [],
+            portal: { privacyUrl: 'https://portal.example.com/privacy', termsUrl: 'https://portal.example.com/terms' },
+          }),
+        ),
+      ),
+    )
+    render(<LoginPage locale="en" appsUrl="https://auth.example.com/apps.json" />)
+    expect((await screen.findByRole('link', { name: 'Privacy Policy' })).getAttribute('href')).toBe(
+      'https://portal.example.com/privacy',
+    )
+    expect(screen.getByRole('link', { name: 'Terms of Use' }).getAttribute('href')).toBe(
+      'https://portal.example.com/terms',
+    )
+  })
+
+  it('shows none without an apps.json address', () => {
+    render(<LoginPage locale="en" />)
+    expect(screen.queryByRole('link', { name: 'Privacy Policy' })).toBeNull()
+  })
+})

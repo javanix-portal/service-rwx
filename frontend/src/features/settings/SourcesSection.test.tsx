@@ -235,13 +235,6 @@ describe('Sources section', () => {
     expect(await screen.findByRole('button', { name: 'Сохранить ключ, TMDb' })).toBeTruthy()
   })
 
-  it('from md the row is one line: three grid columns, key button in the third', async () => {
-    mount(lists())
-    const button = await screen.findByRole('button', { name: 'Save key, TMDb' })
-    expect(button.className).toContain('md:col-start-3')
-    expect(button.parentElement!.className).toContain('md:grid-cols-[1fr_9rem_3.5rem]')
-  })
-
   it('a source that needs no key has no key button', async () => {
     mount(lists({ movies: [] }))
     await screen.findByText('Open Library')

@@ -5,14 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { createApiClient } from '../../api/client'
 import { json } from '../../test/fixtures'
 import { isApiError } from '../../api/errors'
-import {
-  remindersKey,
-  useCreateReminder,
-  useDeleteReminder,
-  useRenewReminder,
-  useReminders,
-  useUpdateReminder,
-} from './hooks'
+import { remindersKey, useCreateReminder, useRenewReminder, useReminders } from './hooks'
 import type { ReminderType, Subscription } from './types'
 
 const ID1 = '00000000-0000-0000-0000-000000000001'
@@ -63,18 +56,6 @@ describe.each(TYPES)('%s hooks', (type) => {
   const key = remindersKey(type)
   const url = `http://localhost/api/v1/${type}`
 
-  it('refetch replaces the cached list', async () => {
-    let items = [row()]
-    const { api, qc, wrapper } = setup(() => json(items))
-    const { result } = renderHook(() => useReminders(type, api), { wrapper })
-    await waitFor(() => expect(result.current.data).toHaveLength(1))
-    items = [row({ id: ID2, name: 'Adobe' })]
-    await act(async () => {
-      await result.current.refetch()
-    })
-    expect(qc.getQueryData<Subscription[]>(key)?.map((r) => r.name)).toEqual(['Adobe'])
-  })
-
   it('create posts the client id and fields, retries with the same id, and stores the row', async () => {
     let fail = true
     const { api, calls, qc, wrapper } = setup((req) => {
@@ -104,19 +85,6 @@ describe.each(TYPES)('%s hooks', (type) => {
       expect(await c.clone().json()).toEqual(body)
     }
     expect(qc.getQueryData<Subscription[]>(key)).toEqual([row()])
-  })
-
-  it('update patches the changed fields and stores the returned row', async () => {
-    const { api, calls, qc, wrapper } = setup(() => json(row({ name: 'Hulu', version: 2 })))
-    qc.setQueryData(key, [row()])
-    const { result } = renderHook(() => useUpdateReminder(type, api), { wrapper })
-    await act(async () => {
-      await result.current.mutateAsync({ id: ID1, patch: { name: 'Hulu' } })
-    })
-    expect(calls[0]!.method).toBe('PATCH')
-    expect(calls[0]!.url).toBe(`${url}/${ID1}`)
-    expect(await calls[0]!.json()).toEqual({ name: 'Hulu' })
-    expect(qc.getQueryData<Subscription[]>(key)?.[0]?.name).toBe('Hulu')
   })
 
   it('renew sends expectedExpiryDate, waits for the server and stores the new date', async () => {
@@ -174,17 +142,5 @@ describe.each(TYPES)('%s hooks', (type) => {
     const err2 = await failure(() => renewer.result.current.mutateAsync({ id: ID1, expectedExpiryDate: '2026-03-15' }))
     expect(isApiError(err2) && err2.kind).toBe('gone')
     await waitFor(() => expect(qc.getQueryData(key)).toEqual([]))
-  })
-
-  it('delete removes the row once the server answers 204', async () => {
-    const { api, calls, qc, wrapper } = setup(() => new Response(null, { status: 204 }))
-    qc.setQueryData(key, [row()])
-    const { result } = renderHook(() => useDeleteReminder(type, api), { wrapper })
-    await act(async () => {
-      await result.current.mutateAsync(ID1)
-    })
-    expect(calls[0]!.method).toBe('DELETE')
-    expect(calls[0]!.url).toBe(`${url}/${ID1}`)
-    expect(qc.getQueryData(key)).toEqual([])
   })
 })

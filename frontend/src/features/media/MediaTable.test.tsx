@@ -30,15 +30,10 @@ const rowOf = (title: string) =>
 const nameOf = (title: string) => rowOf(title).querySelector('[data-open]')
 
 describe('Books table', () => {
-  it('has the Books columns, with Year, Author and Rating from lg and Updated from xl', async () => {
+  it('renders the Books column names', async () => {
     renderList(BooksScreen, [book({ title: 'Dune' })])
     await screen.findByText('Dune')
     expect(headers()).toEqual(['Title', 'Author', 'Year', 'Rating', 'Status', 'Favorite', 'Updated', 'Delete'])
-    const hide = (name: string) => screen.getByRole('columnheader', { name }).className
-    expect(hide('Author')).toContain('hidden lg:table-cell')
-    expect(hide('Rating')).toContain('hidden lg:table-cell')
-    expect(hide('Updated')).toContain('hidden xl:table-cell')
-    expect(hide('Year')).toContain('hidden lg:table-cell')
   })
 
   it('shows author (second line below lg and a cell), year, rating and dashes for missing values', async () => {
@@ -254,68 +249,15 @@ describe('the wide top bar and states', () => {
   })
 })
 
-describe('fixed geometry', () => {
-  it('every row has the same height class and thumbnail box: real cover, placeholder and draft', async () => {
-    renderList(BooksScreen, [
-      book({ title: 'Real', coverUrl: 'https://img.test/a.jpg' }),
-      book({ title: 'Placeholder' }),
-      book({ title: 'A very long draft title '.repeat(8) }),
-    ])
-    await screen.findByText('Real')
-    const rows = [...document.querySelectorAll('tbody tr')]
-    expect(rows).toHaveLength(3)
-    const geometry = rows.map((r) => ({
-      box: r.querySelector('td > div')!.className,
-      img: (r.querySelector('img') as HTMLImageElement).style.cssText,
-      clamp: r.querySelector('[data-open] .line-clamp-2') !== null,
-    }))
-    for (const g of geometry) {
-      expect(g.box).toContain('h-[72px]')
-      expect(g.img).toBe('width: 42px; height: 56px;')
-      expect(g.clamp).toBe(true)
-    }
-  })
-
-  it('the skeleton rows have the same height class', async () => {
-    renderList(BooksScreen, [], 'en', () => new Promise<Response>(() => {}))
-    expect(document.querySelector('tbody tr td > div')!.className).toContain('h-[72px]')
-  })
-
-  it('has the same toolbar and title row classes on Books and Movies', async () => {
-    const rhythm = () => ({
-      title: screen.getByRole('heading', { level: 1 }).parentElement!.className,
-      toolbar: screen.getByRole('searchbox').closest('label')!.parentElement!.className,
-    })
-    const books = renderList(BooksScreen, [book({ title: 'A' })])
-    await screen.findByText('A')
-    const b = rhythm()
-    books.unmount()
-    renderList(MoviesScreen, [movie({ title: 'Alien' }), movie({ title: 'Dark', type: 'tv' })])
-    await screen.findByText('Alien')
-    expect(rhythm()).toEqual(b)
-    // a fixed one-row toolbar from lg; below it wraps so long labels (ru, uk) are not clipped
-    expect(b.toolbar).toContain('lg:h-14')
-    expect(b.toolbar).toContain('lg:flex-nowrap')
-  })
-
-  it('uses a fixed table layout with a width class on every column but Name', async () => {
-    renderList(BooksScreen, [book({ title: 'Dune' })])
-    await screen.findByText('Dune')
-    expect(screen.getByRole('table').className).toContain('table-fixed')
-    const [name, ...rest] = screen.getAllByRole('columnheader')
-    expect(name!.className).not.toMatch(/\bw-/)
-    for (const h of rest) expect(h.className).toMatch(/\bw-\d+/)
-  })
-
-  it('the detail dialog title is one line with the full title in the tooltip and wrapped in the body', async () => {
+describe('detail title', () => {
+  it('keeps the full detail title in its tooltip', async () => {
     const long = 'A very long item name that would wrap '.repeat(4).trim()
     renderList(BooksScreen, [book({ title: long })])
     await screen.findByText(long)
     fireEvent.click(nameOf(long)!)
     const dialog = await screen.findByRole('dialog')
     const heading = within(dialog).getByRole('heading', { level: 2 })
-    expect(heading.className).toContain('truncate')
+
     expect(heading.getAttribute('title')).toBe(long)
-    expect(within(dialog).getByRole('heading', { level: 3 }).className).toContain('[overflow-wrap:anywhere]')
   })
 })

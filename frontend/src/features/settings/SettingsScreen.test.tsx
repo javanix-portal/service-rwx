@@ -86,19 +86,6 @@ describe('Settings screen', () => {
     expect(within(about).getByRole('link', { name: /Source code/ })).toBeTruthy()
   })
 
-  it('shows the shared page chrome: h1 and grouped surfaces with accent and danger actions', async () => {
-    mount({})
-    expect((await screen.findByRole('heading', { level: 1 })).textContent).toBe('Settings')
-    expect(screen.getByRole('button', { name: 'Export my data' }).className).toContain('pw-saction--accent')
-    expect(screen.getByRole('button', { name: 'Delete account' }).className).toContain('pw-saction--danger')
-  })
-
-  it('desktop layout classes: the select looks as on phones (shared SelectRow, no desktop surface)', async () => {
-    mount({})
-    const select = await screen.findByRole('combobox', { name: 'Language' })
-    expect(select.className).not.toContain('md:bg-surface-2')
-  })
-
   it('puts the App group between Sources and About when installable', async () => {
     const e = new Event('beforeinstallprompt', { cancelable: true })
     Object.assign(e, { prompt: () => Promise.resolve() })

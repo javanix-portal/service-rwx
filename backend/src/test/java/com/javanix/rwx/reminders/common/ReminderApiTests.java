@@ -104,12 +104,15 @@ class ReminderApiTests {
     }
 
     @Test
-    void anEmptyPatchIs200AndChangesNothing() {
+    void anUnchangedPatchIs200AndChangesNothing() {
         var user = users.create();
         var id = UUID.randomUUID();
         var created = create(user, id, "monthly", "2026-03-15").expect(201);
 
         var patched = api.as(user).patch(path() + "/" + id, "{}").expect(200);
+        var repeated = api.as(user).patch(path() + "/" + id,
+                "{\"name\":\"Netflix\",\"renewalPattern\":\"monthly\",\"expiryDate\":\"2026-03-15\",\"remindDays\":3}").expect(200);
+        assertThat(repeated.body()).isEqualTo(patched.body());
 
         assertThat(patched.<Integer>json("$.version")).isEqualTo(created.<Integer>json("$.version"));
         assertThat(patched.<String>json("$.updatedAt")).isEqualTo(created.<String>json("$.updatedAt"));
@@ -127,6 +130,7 @@ class ReminderApiTests {
         api.as(f.b()).delete(url).expectNotFound();
         api.as(f.b()).send(org.springframework.http.HttpMethod.POST, url + "/renew", renewBody("2026-03-15")).expectNotFound();
         api.as(f.b()).get(path() + "/" + UUID.randomUUID()).expectNotFound();
+        api.as(f.a()).delete(path() + "/" + UUID.randomUUID()).expectNotFound();
 
         var after = api.as(f.a()).get(url).expect(200);
         assertThat(after.<Integer>json("$.version")).isEqualTo(1);

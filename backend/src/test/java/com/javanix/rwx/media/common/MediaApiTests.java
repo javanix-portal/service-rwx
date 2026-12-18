@@ -40,8 +40,8 @@ class MediaApiTests {
         assertThat(first.<String>json("$.externalLink")).isEqualTo(MediaUrls.draft("Dune"));
         assertThat(first.<Integer>json("$.version")).isEqualTo(1);
 
-        // the second body names another URL: ignored for a live id
-        var again = Items.post(api.as(user), kind.path(), id, MediaUrls.draft("Other")).expect(200);
+        // Even an unrecognized source URL is ignored for a replay of a live id.
+        var again = Items.post(api.as(user), kind.path(), id, "https://example.org/not-a-source").expect(200);
         assertThat(again.body()).isEqualTo(first.body());
     }
 
@@ -50,15 +50,20 @@ class MediaApiTests {
         var user = users.create();
         var id = UUID.randomUUID();
         var path = kind.path();
-        create(kind, user, id, "Emma").expect(201);
+        var created = create(kind, user, id, "Emma").expect(201);
 
         assertThat(api.as(user).get(path).expect(200).<List<?>>json("$")).hasSize(1);
         api.as(user).get(path + "/" + id).expect(200);
 
-        var patched = api.as(user).patch(path + "/" + id, "{\"status\":\"seen\",\"isFavorite\":true}").expect(200);
+        api.as(user).patch(path + "/" + id, "{\"isFavorite\":true}").expect(200);
+        var patched = api.as(user).patch(path + "/" + id, "{\"status\":\"seen\"}").expect(200);
         assertThat(patched.<String>json("$.status")).isEqualTo("seen");
         assertThat(patched.<Boolean>json("$.isFavorite")).isTrue();
-        assertThat(patched.<Integer>json("$.version")).isEqualTo(2);
+        assertThat(patched.<Integer>json("$.version")).isEqualTo(3);
+        assertThat(java.time.Instant.parse(patched.<String>json("$.updatedAt")))
+                .isAfter(java.time.Instant.parse(created.<String>json("$.updatedAt")));
+        var unchanged = api.as(user).patch(path + "/" + id, "{\"status\":\"seen\"}").expect(200);
+        assertThat(unchanged.body()).isEqualTo(patched.body());
 
         api.as(user).delete(path + "/" + id).expect(204);
         api.as(user).delete(path + "/" + id).expect(204);
@@ -99,6 +104,7 @@ class MediaApiTests {
         api.as(f.b()).patch(path + "/" + id, "{\"isFavorite\":true}").expectNotFound();
         api.as(f.b()).delete(path + "/" + id).expectNotFound();
         api.as(f.a()).get(path + "/" + UUID.randomUUID()).expectNotFound();
+        api.as(f.a()).delete(path + "/" + UUID.randomUUID()).expectNotFound();
         assertThat(api.as(f.b()).get(path).<List<?>>json("$")).isEmpty();
     }
 
@@ -153,6 +159,7 @@ class MediaApiTests {
                 .expectProblem(400, "validation");
         assertThat(res.<String>json("$.errors[0].field")).isEqualTo("sourceUrl");
         assertThat(res.body()).doesNotContain("example.com");
+        assertThat(api.as(user).get(kind.path()).expect(200).<List<?>>json("$")).isEmpty();
     }
 
     @EachKind

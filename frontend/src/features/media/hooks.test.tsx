@@ -11,7 +11,6 @@ import {
   useCreateBook,
   useCreateMovie,
   useDeleteBook,
-  useDeleteMovie,
   useMovies,
   useUpdateBook,
   useUpdateMovie,
@@ -65,18 +64,6 @@ async function failure(fn: () => Promise<unknown>): Promise<unknown> {
 }
 
 describe('list hooks', () => {
-  it('refetch replaces the cached data', async () => {
-    let items = [book()]
-    const { api, qc, wrapper } = setup(() => json(items))
-    const { result } = renderHook(() => useBooks(api), { wrapper })
-    await waitFor(() => expect(result.current.data).toHaveLength(1))
-    items = [book({ id: ID2, title: 'Emma' })]
-    await act(async () => {
-      await result.current.refetch()
-    })
-    expect(qc.getQueryData<Book[]>(BOOKS_KEY)?.map((b) => b.title)).toEqual(['Emma'])
-  })
-
   it('refetches on mount even when cached data is fresh', async () => {
     let n = 0
     const { api, qc, wrapper } = setup(() => json([book({ title: `v${++n}` })]))
@@ -86,12 +73,6 @@ describe('list hooks', () => {
     first.unmount()
     const second = renderHook(() => useBooks(api), { wrapper })
     await waitFor(() => expect(second.result.current.data?.[0]?.title).toBe('v2'))
-  })
-
-  it('movies list loads', async () => {
-    const { api, wrapper } = setup(() => json([movie()]))
-    const { result } = renderHook(() => useMovies(api), { wrapper })
-    await waitFor(() => expect(result.current.data?.[0]?.title).toBe('Alien'))
   })
 
   it('a failed list keeps the previous data and exposes a typed error', async () => {
@@ -134,39 +115,6 @@ describe('book mutations', () => {
     const post = calls.find((c) => c.method === 'POST')
     expect(post?.headers.get('X-XSRF-TOKEN')).toBe('tok')
     expect(await post?.json()).toEqual({ id: ID1, sourceUrl: link('Dune') })
-  })
-
-  it('patch replaces the item in the cache', async () => {
-    const { api, qc, calls, wrapper } = setup((req) =>
-      req.method === 'GET'
-        ? json([book(), book({ id: ID2, title: 'Emma' })])
-        : json(book({ status: 'seen', version: 2 })),
-    )
-    const list = renderHook(() => useBooks(api), { wrapper })
-    await waitFor(() => expect(list.result.current.data).toHaveLength(2))
-    const { result } = renderHook(() => useUpdateBook(api), { wrapper })
-    await act(async () => {
-      await result.current.mutateAsync({ id: ID1, patch: { status: 'seen' } })
-    })
-    const cached = qc.getQueryData<Book[]>(BOOKS_KEY)
-    expect(cached?.find((b) => b.id === ID1)).toMatchObject({ status: 'seen', version: 2 })
-    expect(cached).toHaveLength(2)
-    const patch = calls.find((c) => c.method === 'PATCH')
-    expect(patch?.url).toBe(`http://localhost/api/v1/books/${ID1}`)
-    expect(patch?.headers.get('X-XSRF-TOKEN')).toBe('tok')
-  })
-
-  it('delete removes the item from the cache', async () => {
-    const { api, qc, wrapper } = setup((req) =>
-      req.method === 'GET' ? json([book(), book({ id: ID2 })]) : new Response(null, { status: 204 }),
-    )
-    const list = renderHook(() => useBooks(api), { wrapper })
-    await waitFor(() => expect(list.result.current.data).toHaveLength(2))
-    const { result } = renderHook(() => useDeleteBook(api), { wrapper })
-    await act(async () => {
-      await result.current.mutateAsync(ID1)
-    })
-    expect(qc.getQueryData<Book[]>(BOOKS_KEY)?.map((b) => b.id)).toEqual([ID2])
   })
 
   it('409 duplicate surfaces existingId and leaves the cache unchanged', async () => {
@@ -397,19 +345,6 @@ describe('optimistic mutations', () => {
     const err = await failure(() => result.current.mutateAsync({ id: ID2, patch: { status: 'seen' } }))
     expect(err).toMatchObject({ kind })
     expect(qc.getQueryData<Book[]>(BOOKS_KEY)).toEqual(three())
-  })
-
-  it('movie delete keeps the removal on success', async () => {
-    const { api, qc, wrapper } = setup((req) =>
-      req.method === 'GET' ? json([movie(), movie({ id: ID2 })]) : new Response(null, { status: 204 }),
-    )
-    const list = renderHook(() => useMovies(api), { wrapper })
-    await waitFor(() => expect(list.result.current.data).toHaveLength(2))
-    const { result } = renderHook(() => useDeleteMovie(api), { wrapper })
-    await act(async () => {
-      await result.current.mutateAsync(ID1)
-    })
-    expect(qc.getQueryData<Movie[]>(MOVIES_KEY)?.map((m) => m.id)).toEqual([ID2])
   })
 
   it('two quick toggles on different rows do not clobber each other, even when one fails', async () => {

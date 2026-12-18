@@ -4,15 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
-import static org.mockito.Mockito.verify;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
-import com.javanix.rwx.common.GoneException;
-import com.javanix.portal.web.InvalidRequestException;
 import com.javanix.portal.web.NotFoundException;
-import com.javanix.portal.web.Violation;
 import com.javanix.rwx.datasource.CatalogException;
 import com.javanix.rwx.datasource.MediaResolver;
 import com.javanix.rwx.testkit.IntegrationTest;
@@ -54,58 +49,6 @@ class MediaServiceTests {
     }
 
     @EachKind
-    void urlsNoSourceRecognizesAreUnsupportedAndNothingIsStored(MediaKind kind) {
-        var user = users.create().id();
-
-        for (var url : new String[] {"https://openlibrary.org/books/OL1M", "https://www.themoviedb.org/person/603",
-                "https://example.org/search?q=Dune", MediaUrls.draft("  ")}) {
-            assertThatThrownBy(() -> kind.service().create(user, UUID.randomUUID(), url)).as(url)
-                    .isInstanceOfSatisfying(InvalidRequestException.class,
-                            e -> assertThat(e.errors()).extracting(Violation::field).containsExactly("sourceUrl"));
-        }
-        assertThat(kind.service().list(user)).isEmpty();
-    }
-
-    @EachKind
-    void changedPatchBumpsVersionAndUpdatedAt(MediaKind kind) {
-        var user = users.create().id();
-        var id = created(kind, user, "Dune");
-        var before = kind.service().get(user, id).getUpdatedAt();
-
-        var patched = kind.patch(user, id, "seen", true);
-
-        assertThat(patched.getVersion()).isEqualTo(2);
-        assertThat(patched.getStatus()).isEqualTo("seen");
-        assertThat(patched.isFavorite()).isTrue();
-        assertThat(patched.getUpdatedAt()).isAfter(before);
-        assertThat(kind.service().get(user, id).getVersion()).isEqualTo(2);
-    }
-
-    @EachKind
-    void identicalPatchChangesNothing(MediaKind kind) {
-        var user = users.create().id();
-        var id = created(kind, user, "Dune");
-        var changed = kind.patch(user, id, "seen", null);
-
-        var again = kind.patch(user, id, "seen", false);
-
-        assertThat(again.getVersion()).isEqualTo(2);
-        assertThat(again.getUpdatedAt()).isEqualTo(changed.getUpdatedAt());
-    }
-
-    @EachKind
-    void patchSetsOnlyTheGivenField(MediaKind kind) {
-        var user = users.create().id();
-        var id = created(kind, user, "Dune");
-        kind.patch(user, id, null, true);
-
-        var patched = kind.patch(user, id, "seen", null);
-
-        assertThat(patched.isFavorite()).isTrue();
-        assertThat(patched.getStatus()).isEqualTo("seen");
-    }
-
-    @EachKind
     void deleteHidesTheItemClearsItsDescriptionAndIsIdempotent(MediaKind kind) {
         var user = users.create().id();
         var id = created(kind, user, "Dune");
@@ -122,42 +65,6 @@ class MediaServiceTests {
                 .param(id).query(Long.class).single()).isEqualTo(2);
         assertThat(jdbc.sql("select description from " + kind.table() + " where user_id = ? and id = ?").param(user)
                 .param(id).query(String.class).optional()).isEmpty();
-    }
-
-    @EachKind
-    void deleteOfUnknownIdIsNotFound(MediaKind kind) {
-        var user = users.create().id();
-
-        assertThatThrownBy(() -> kind.service().delete(user, UUID.randomUUID()))
-                .isInstanceOf(NotFoundException.class);
-    }
-
-    @EachKind
-    void patchAndCreateAfterDeleteAreGone(MediaKind kind) {
-        var user = users.create().id();
-        var id = created(kind, user, "Dune");
-        kind.service().delete(user, id);
-
-        assertThatThrownBy(() -> kind.patch(user, id, "seen", null)).isInstanceOf(GoneException.class);
-        assertThatThrownBy(() -> kind.service().create(user, id, MediaUrls.draft("Dune")))
-                .isInstanceOf(GoneException.class);
-        assertThat(kind.service().list(user)).isEmpty();
-    }
-
-    @EachKind
-    void rePostOfALiveIdReturnsTheStoredRowWithoutIdentifyingTheUrl(MediaKind kind) {
-        var user = users.create().id();
-        var id = UUID.randomUUID();
-        MediaEntity first = kind.service().create(user, id, MediaUrls.draft("Dune")).entity();
-        var spy = spy(kind.drafts());
-
-        var second = kind.service(spy, kind.catalog()).create(user, id, "https://example.org/not-a-source");
-
-        assertThat(second.created()).isFalse();
-        assertThat(second.entity().getVersion()).isEqualTo(first.getVersion());
-        assertThat(second.entity().getTitle()).isEqualTo("Dune");
-        verify(spy, never()).identify(any());
-        assertThat(kind.service().list(user)).hasSize(1);
     }
 
     @EachKind

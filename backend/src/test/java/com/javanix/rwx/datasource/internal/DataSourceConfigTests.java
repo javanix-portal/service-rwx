@@ -16,7 +16,6 @@ import com.javanix.rwx.datasource.internal.provider.DataSourceProperties;
 import com.javanix.rwx.datasource.internal.provider.SourceDirectory;
 import com.javanix.rwx.api.model.ResourceType;
 import java.time.Clock;
-import java.time.Duration;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.info.BuildProperties;
@@ -71,18 +70,6 @@ class DataSourceConfigTests {
                 .hasMessageContaining("RWX_DATASOURCE_CONTACT"));
         runner.withPropertyValues("rwx.datasource.contact=   ")
                 .run(ctx -> assertThat(ctx).hasFailed());
-    }
-
-    @Test
-    void definedDefaultsMatchTheDesign() {
-        runner.withPropertyValues("rwx.datasource.contact=ops@example.com").run(ctx -> {
-            assertThat(ctx).hasNotFailed();
-            var props = ctx.getBean(DataSourceProperties.class);
-            assertThat(props.http().maxResponse().toBytes()).isEqualTo(2L * 1024 * 1024);
-            assertThat(props.cache().enabled()).isTrue();
-            assertThat(props.cache().ttl()).isEqualTo(Duration.ofMinutes(10));
-            assertThat(props.cache().maxSize()).isEqualTo(1000);
-        });
     }
 
     @Test

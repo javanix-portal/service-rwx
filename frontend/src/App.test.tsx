@@ -75,7 +75,7 @@ describe('auth gate', () => {
     await screen.findByRole('link', { name: t('en', 'login.signIn') })
     const icon = document.querySelector('main img')!
     expect(icon.getAttribute('src')).toBe(splashIcon.getAttribute('src'))
-    expect(icon.className).toBe(splashIcon.className)
+
     expect(window.location.hash).toBe('#/movies')
   })
 

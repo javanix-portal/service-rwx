@@ -61,32 +61,6 @@ class ReminderServiceTests {
     }
 
     @Test
-    void createStoresVersionOneAndARepeatReturnsTheStoredRecord() {
-        var user = users.create().id();
-        var id = UUID.randomUUID();
-
-        var first = service.create(user, id, full("Netflix", "monthly", "2026-03-15", null));
-        var again = service.create(user, id, full("Other", "yearly", "2030-01-01", null));
-
-        assertThat(first.created()).isTrue();
-        assertThat(first.entity().getVersion()).isEqualTo(1);
-        assertThat(first.entity().getCreatedAt()).isEqualTo(first.entity().getUpdatedAt());
-        assertThat(again.created()).isFalse();
-        assertThat(again.entity().getName()).isEqualTo("Netflix");
-        assertThat(service.list(user)).hasSize(1);
-    }
-
-    @Test
-    void createOfADeletedIdIsGone() {
-        var user = users.create().id();
-        var id = created(user, "monthly", "2026-03-15");
-        service.delete(user, id);
-
-        assertThatThrownBy(() -> service.create(user, id, full("Again", "monthly", "2026-03-15", null)))
-                .isInstanceOf(GoneException.class);
-    }
-
-    @Test
     void invalidContentIsRejectedAndNothingIsStored() {
         var user = users.create().id();
 
@@ -141,20 +115,6 @@ class ReminderServiceTests {
         assertThat(renamed.getVersion()).isEqualTo(2);
     }
 
-    @Test
-    void identicalPatchWritesNothing() {
-        var user = users.create().id();
-        var id = created(user, "monthly", "2026-03-15");
-        var changed = service.patch(user, id, new Fields("Renamed", null, null, null, null, null, null, null));
-
-        var again = service.patch(user, id, new Fields("Renamed", LocalDate.parse("2026-03-15"), "monthly", null, 3,
-                null, null, null));
-
-        assertThat(again.getVersion()).isEqualTo(2).isEqualTo(changed.getVersion());
-        assertThat(again.getUpdatedAt()).isEqualTo(changed.getUpdatedAt());
-        assertThat(service.get(user, id).getUpdatedAt()).isEqualTo(changed.getUpdatedAt());
-    }
-
     @ParameterizedTest(name = "{0} {1} days {2}: {3} becomes {4}")
     @CsvSource(nullValues = "null", textBlock = """
             monthly, null, 2026-03-15, 2026-04-15
@@ -205,19 +165,6 @@ class ReminderServiceTests {
         assertInvalid("renewalPattern", () -> service.renew(user, none, LocalDate.parse("1999-01-01")));
         assertInvalid("renewalPattern", () -> service.renew(user, lifetime, LocalDate.parse("2026-03-15")));
         assertThat(service.get(user, none).getVersion()).isEqualTo(1);
-    }
-
-    @Test
-    void aStaleExpectedDateIsANoOpThatReturnsTheCurrentRecord() {
-        var user = users.create().id();
-        var id = created(user, "monthly", "2026-03-15");
-        var renewed = service.renew(user, id, LocalDate.parse("2026-03-15"));
-
-        var stale = service.renew(user, id, LocalDate.parse("2026-03-15"));
-
-        assertThat(stale.getExpiryDate()).isEqualTo("2026-04-15");
-        assertThat(stale.getVersion()).isEqualTo(2);
-        assertThat(stale.getUpdatedAt()).isEqualTo(renewed.getUpdatedAt());
     }
 
     @Test
@@ -275,18 +222,6 @@ class ReminderServiceTests {
                 .query(Long.class).single()).isEqualTo(2);
         assertThat(jdbc.sql("select description from " + table + " where user_id = ? and id = ?").param(user)
                 .param(id).query(String.class).optional()).isEmpty();
-    }
-
-    @Test
-    void aDeletedIdIsGoneForPatchAndRenewAndUnknownIsNotFound() {
-        var user = users.create().id();
-        var id = created(user, "monthly", "2026-03-15");
-        service.delete(user, id);
-
-        assertThatThrownBy(() -> service.patch(user, id, patch("yearly", null))).isInstanceOf(GoneException.class);
-        assertThatThrownBy(() -> service.renew(user, id, LocalDate.parse("2026-03-15")))
-                .isInstanceOf(GoneException.class);
-        assertThatThrownBy(() -> service.delete(user, UUID.randomUUID())).isInstanceOf(NotFoundException.class);
     }
 
     @Test

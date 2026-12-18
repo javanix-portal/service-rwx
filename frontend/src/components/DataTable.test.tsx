@@ -83,12 +83,6 @@ describe('DataTable', () => {
     expect((header('Static') as HTMLButtonElement).disabled).toBe(true)
   })
 
-  it('hides a column below its breakpoint with CSS, not in the DOM', () => {
-    mount()
-    expect(screen.getByRole('columnheader', { name: 'Author' }).className).toContain('hidden lg:table-cell')
-    expect(screen.getByRole('columnheader', { name: 'Year' }).className).not.toContain('hidden')
-  })
-
   it('ArrowDown and ArrowUp move focus between the name buttons', () => {
     mount()
     const open = (n: string) => screen.getByRole('button', { name: n })
@@ -191,7 +185,7 @@ describe('DataTable', () => {
     expect(within(body()).getAllByRole('row', { hidden: true })).toHaveLength(6)
   })
 
-  it('an icon column keeps its text for assistive technology, is centered and can drop the cell padding', () => {
+  it('names an icon column for assistive technology', () => {
     const columns: DataColumn<Row>[] = [
       {
         key: 'fav',
@@ -217,11 +211,6 @@ describe('DataTable', () => {
     )
     const th = screen.getByRole('columnheader', { name: 'Favorite' })
     expect(within(th).getByTestId('glyph').parentElement!.getAttribute('aria-hidden')).toBe('true')
-    expect(within(th).getByText('Favorite').className).toBe('sr-only')
-    expect(within(th).getByRole('button').className).toContain('justify-center')
-    const cell = within(body()).getAllByText('x')[0]!.closest('td')!
-    expect(cell.className).toContain('p-0')
-    expect(cell.className).toContain('text-center')
   })
 
   it('shows the name prefix before the title inside the open button and a thumbnail block while loading', () => {

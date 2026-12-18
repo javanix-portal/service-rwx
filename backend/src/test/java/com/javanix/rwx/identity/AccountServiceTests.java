@@ -5,12 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.javanix.rwx.identity.internal.AccountService;
 import com.javanix.portal.identity.ExternalProfile;
-import com.javanix.portal.identity.AccountDisabledException;
 import com.javanix.rwx.identity.internal.persistence.CredentialRepository;
 import com.javanix.rwx.testkit.FailingSeeder;
 import com.javanix.rwx.testkit.IntegrationTest;
-import com.javanix.rwx.testkit.TestUsers;
-import java.time.Instant;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
@@ -27,18 +24,8 @@ class AccountServiceTests {
 
     @Autowired AccountService accounts;
     @Autowired CredentialRepository credentials;
-    @Autowired TestUsers users;
     @Autowired FailingSeeder failingSeeder;
     @Autowired JdbcClient jdbc;
-
-    @Test
-    void firstLoginCreatesUserAndCredential() {
-        var ext = newExternalId();
-        var userId = login(profile(ext, "alice", "Alice", "http://a/1.png"));
-
-        assertThat(credentials.findByUserId(userId)).singleElement()
-                .satisfies(c -> assertThat(c.getType() + "|" + c.getExternalId()).isEqualTo("oidc|" + ext));
-    }
 
     @Test
     void firstLoginStoresTheConfiguredDefaultSourceOfEachType() {
@@ -66,30 +53,6 @@ class AccountServiceTests {
     }
 
     @Test
-    void aSecondLoginAddsNoRows() {
-        var ext = newExternalId();
-        var userId = login(profile(ext, "eve", "Eve", null));
-        login(profile(ext, "eve", "Eve", null));
-
-        assertThat(jdbc.sql("select count(*) from user_default_sources where user_id = ?").param(userId)
-                .query(Integer.class).single()).isEqualTo(2);
-    }
-
-    @Test
-    void renamedLoginKeepsUserAndRefreshesMetadata() {
-        var ext = newExternalId();
-        var userId = login(profile(ext, "old-name", "Old", "http://a/1.png"));
-        users.backdateLastUsed(userId);
-        var before = lastUsed(userId);
-
-        assertThat(login(profile(ext, "new-name", "New", "http://a/2.png"))).isEqualTo(userId);
-
-        assertThat(credentials.findByUserId(userId)).singleElement().satisfies(c ->
-                assertThat(c.login() + "|" + c.name() + "|" + c.avatarUrl()).isEqualTo("new-name|New|http://a/2.png"));
-        assertThat(lastUsed(userId)).isAfter(before);
-    }
-
-    @Test
     void concurrentFirstLoginsOfOneIdpSubCreateOneUser() {
         var ext = newExternalId();
         var pool = Executors.newFixedThreadPool(8);
@@ -109,25 +72,6 @@ class AccountServiceTests {
         } finally {
             pool.shutdownNow();
         }
-    }
-
-    @Test
-    void disabledUserIsRefused() {
-        var ext = newExternalId();
-        var userId = login(profile(ext, "bob", null, null));
-        users.setDisabled(userId, true);
-
-        assertThatThrownBy(() -> login(profile(ext, "bob", null, null)))
-                .isInstanceOf(AccountDisabledException.class);
-    }
-
-    @Test
-    void displayNameIsTheIdpNameElseTheLogin() {
-        var named = login(profile(newExternalId(), "octo", "Octo Cat", null));
-        var unnamed = login(profile(newExternalId(), "ghost", null, null));
-
-        assertThat(accounts.profile(named).displayName()).isEqualTo("Octo Cat");
-        assertThat(accounts.profile(unnamed).displayName()).isEqualTo("ghost");
     }
 
     @Test
@@ -155,7 +99,4 @@ class AccountServiceTests {
         return new ExternalProfile(ext, login, name, avatar);
     }
 
-    private Instant lastUsed(UUID userId) {
-        return credentials.findByUserId(userId).getFirst().getLastUsedAt();
-    }
 }

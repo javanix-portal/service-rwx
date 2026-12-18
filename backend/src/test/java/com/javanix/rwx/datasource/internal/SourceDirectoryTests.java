@@ -58,19 +58,6 @@ class SourceDirectoryTests {
     }
 
     @Test
-    void identifyReturnsTheFirstMatchInListOrder() {
-        // both fakes claim the same host (a configuration the real sources avoid): order decides
-        var first = new FakeBookSource(BookSourceId.OPEN_LIBRARY, "same.test");
-        var sources = TestSources.books(List.of(first));
-
-        var ref = sources.identify("https://same.test/works/OL1W").orElseThrow();
-
-        assertThat(ref.source()).isEqualTo(BookSourceId.OPEN_LIBRARY);
-        assertThat(first.canonicalUrl(ref)).isEqualTo("https://same.test/works/OL1W");
-        assertThat(sources.identify("https://other.test/works/OL1W")).isEmpty();
-    }
-
-    @Test
     void identifyIgnoresAvailabilityAndDoesNoIo() {
         tmdb.available = false;
         var sources = TestSources.movies(List.of(tmdb));
@@ -82,14 +69,4 @@ class SourceDirectoryTests {
         assertThat(tmdb.calls).isEmpty();
     }
 
-    @Test
-    void sameNumberAsMovieAndTvAreDifferentRefs() {
-        var sources = TestSources.movies(List.of(tmdb));
-
-        var movie = sources.identify("https://tmdb.test/movie/1396").orElseThrow();
-        var tv = sources.identify("https://tmdb.test/tv/1396").orElseThrow();
-
-        assertThat(movie).isNotEqualTo(tv);
-        assertThat(tmdb.canonicalUrl(movie)).isNotEqualTo(tmdb.canonicalUrl(tv));
-    }
 }

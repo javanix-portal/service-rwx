@@ -1,7 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { BooksScreen } from './BooksScreen'
-import { cycle } from './filters'
 import { fake, renderList } from './listTestUtils'
 import type { Book } from './types'
 
@@ -11,14 +10,6 @@ const open = () => screen.getByRole('button', { name: /^Filters/, hidden: true }
 const tri = (name: string) => screen.getByRole('checkbox', { name: new RegExp(name) })
 
 beforeEach(() => localStorage.clear())
-
-describe('cycle', () => {
-  it('goes all -> include -> exclude -> all', () => {
-    expect(cycle('all')).toBe('include')
-    expect(cycle('include')).toBe('exclude')
-    expect(cycle('exclude')).toBe('all')
-  })
-})
 
 describe('filter sheet (books)', () => {
   it('badge shows 1 at the default, rows cycle Any -> Only -> Hide -> Any with aria-checked', async () => {

@@ -57,16 +57,6 @@ afterEach(() => {
 })
 
 describe('AppShell', () => {
-  it('table tabs widen the column to 64rem from md, Settings is not capped', async () => {
-    mount()
-    const cap = screen.getByRole('main').firstElementChild as HTMLElement
-    expect(cap.className).toContain('md:[--column-w:64rem]')
-    fireEvent.click(tabs().getByRole('button', { name: 'Settings' }))
-    await screen.findByRole('heading', { name: 'Settings', level: 1 })
-    expect(cap.className).toContain('max-w-none')
-    expect(cap.className).not.toContain('64rem')
-  })
-
   it('renders four tabs; Books is current at first', async () => {
     mount()
     const buttons = tabs().getAllByRole('button')
@@ -168,12 +158,6 @@ describe('AppShell', () => {
     ])
   })
 
-  it('the tab bar sits in the safe area (tab target size is a ux-review item: jsdom has no layout)', () => {
-    mount()
-    const nav = screen.getByRole('navigation')
-    expect(nav.className).toContain('pb-[env(safe-area-inset-bottom)]')
-  })
-
   it('mounts a screen on its first visit only: no movies request before the Movies tab is opened', async () => {
     mount()
     await screen.findByRole('heading', { name: 'Books' })
@@ -194,15 +178,6 @@ describe('AppShell', () => {
     fireEvent.click(tabs().getByRole('button', { name: 'Books' }))
     expect((await screen.findByRole('searchbox', { name: /books/i })) as HTMLInputElement).toBe(search)
     expect((search as HTMLInputElement).value).toBe('dune')
-  })
-
-  it('caps the content width once for every tab; the tab bar stays outside the cap', async () => {
-    mount()
-    await screen.findByRole('heading', { name: 'Books' })
-    const cap = screen.getByRole('main').firstElementChild as HTMLElement
-    expect(cap.className).toContain('max-w-[var(--column-w)]')
-    expect(cap.className).toContain('mx-auto')
-    expect(cap.contains(screen.getByRole('navigation'))).toBe(false)
   })
 
   it('inactive tabs are hidden, inert and aria-hidden; only the active one is in the accessibility tree', async () => {

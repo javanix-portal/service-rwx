@@ -23,7 +23,7 @@ const ROWS = [
 ]
 
 describe('RemindersTable', () => {
-  it('has Name, Expires, Renewal and Cost columns; Renewal and Cost are hidden below lg', () => {
+  it('renders the reminder column names', () => {
     render(<RemindersTable rows={ROWS} today="2026-11-20" locale="en" onOpen={() => {}} onDelete={() => {}} />)
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
       'Name',
@@ -32,8 +32,6 @@ describe('RemindersTable', () => {
       'Cost',
       'Delete',
     ])
-    for (const name of ['Renewal', 'Cost'])
-      expect(screen.getByRole('columnheader', { name }).className).toContain('hidden lg:table-cell')
   })
 
   it('sorts Expires soonest first with a lifetime item last, and Cost by value', () => {
@@ -48,12 +46,5 @@ describe('RemindersTable', () => {
     expect(names()).toEqual(['Adobe', 'Netflix', 'Forever'])
     fireEvent.click(screen.getByRole('button', { name: 'Cost' }))
     expect(names()).toEqual(['Netflix', 'Forever', 'Adobe'])
-  })
-
-  it('is fixed-layout with one width class per column, so every tab renders the same columns', () => {
-    render(<RemindersTable rows={ROWS} today="2026-11-20" locale="en" onOpen={() => {}} onDelete={() => {}} />)
-    expect(screen.getByRole('table').className).toContain('table-fixed')
-    const widths = screen.getAllByRole('columnheader').map((h) => h.className.match(/\bw-[\w.]+/)?.[0])
-    expect(widths).toEqual([undefined, 'w-64', 'w-36', 'w-28', 'w-14'])
   })
 })

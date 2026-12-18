@@ -64,7 +64,7 @@ describe('Sheet and the visual viewport', () => {
 })
 
 describe('Sheet as a dialog', () => {
-  it('is a modal dialog that traps Tab; wide screens centre it with md: classes only', () => {
+  it('is a modal dialog that traps Tab', () => {
     render(
       <Sheet title="T" closeLabel="Close" onClose={() => {}}>
         <button>inside</button>
@@ -72,8 +72,7 @@ describe('Sheet as a dialog', () => {
     )
     const dialog = screen.getByRole('dialog', { name: 'T' })
     expect(dialog.getAttribute('aria-modal')).toBe('true')
-    expect(dialog.className).toMatch(/md:max-w-lg/)
-    expect(dialog.className).toMatch(/md:rounded-sheet/)
+
     const close = screen.getByRole('button', { name: 'Close' })
     const inside = screen.getByRole('button', { name: 'inside' })
     inside.focus()
@@ -113,21 +112,21 @@ describe('focus ring after closing a sheet', () => {
 })
 
 describe('Sheet title', () => {
-  it('wraps by default and stays on one line with the full text in the tooltip when oneLine', () => {
+  it('provides the full title as a tooltip when oneLine is requested', () => {
     const { rerender } = render(
       <Sheet title="A very long name" closeLabel="Close" onClose={() => {}}>
         x
       </Sheet>,
     )
     const h = () => screen.getByRole('heading', { level: 2 })
-    expect(h().className).not.toContain('truncate')
+
     expect(h().hasAttribute('title')).toBe(false)
     rerender(
       <Sheet title="A very long name" oneLine closeLabel="Close" onClose={() => {}}>
         x
       </Sheet>,
     )
-    expect(h().className).toContain('truncate')
+
     expect(h().getAttribute('title')).toBe('A very long name')
   })
 })

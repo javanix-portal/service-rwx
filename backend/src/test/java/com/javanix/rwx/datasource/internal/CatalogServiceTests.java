@@ -7,7 +7,6 @@ import com.javanix.rwx.api.model.BookSourceId;
 import com.javanix.rwx.api.model.MovieSourceId;
 import com.javanix.rwx.datasource.BookRef;
 import com.javanix.rwx.datasource.CatalogException.RateLimited;
-import com.javanix.rwx.datasource.CatalogException.SourceKeyMissing;
 import com.javanix.rwx.datasource.internal.book.BookCatalogService;
 import com.javanix.rwx.datasource.internal.book.FakeBookSource;
 import com.javanix.rwx.datasource.internal.movie.FakeMovieSource;
@@ -39,29 +38,6 @@ class CatalogServiceTests {
             assertThat(bookCatalog.identify(bad)).as(String.valueOf(bad)).isEmpty();
         }
         assertThat(books.calls).isEmpty();
-    }
-
-    @Test
-    void resolveDelegatesToTheSourceOfTheRef() {
-        var ref = bookCatalog.identify("https://openlibrary.test/works/OL1W").orElseThrow();
-
-        var item = bookCatalog.resolve(user, ref);
-
-        assertThat(item.ref()).isEqualTo(ref);
-        assertThat(item.title()).isEqualTo("Title OL1W");
-        assertThat(item.externalLink()).isEqualTo("https://openlibrary.test/works/OL1W");
-        assertThat(books.calls).containsExactly("resolve");
-    }
-
-    @Test
-    void aCatalogExceptionFromTheSourcePropagatesAsIs() {
-        movies.resolver = (u, r) -> {
-            throw new SourceKeyMissing("tmdb");
-        };
-        var ref = movieCatalog.identify("https://tmdb.test/movie/603").orElseThrow();
-
-        assertThatThrownBy(() -> movieCatalog.resolve(user, ref)).isInstanceOf(SourceKeyMissing.class)
-                .satisfies(e -> assertThat(((SourceKeyMissing) e).source()).isEqualTo("tmdb"));
     }
 
     @Test

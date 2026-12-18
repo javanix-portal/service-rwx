@@ -1,4 +1,4 @@
-# Desktop layout, sign-in and install walkthrough (Phase 5, design pass)
+# RWX desktop and install design
 
 Scope: the layout from `md` (768px) up, the one shared table for Books, Movies, Subscriptions and Licenses, cover placeholders, the sign-in page and the Add-to-Home-Screen walkthrough. Phones (below `md`) keep the bottom tab bar, cards, swipe and sheets exactly as in `design-system.md`; nothing here changes them except the cover placeholder (section 6) and the Install row in Settings (section 10). Reuses `frontend/src/theme.css` as is: **no new colour, type, radius or shadow tokens** (the only new value is `--column-w: 64rem` for the table screens, an existing variable). Shipped reference for the reminders part: `reminders.md` sections 1-2 and `RemindersTable.tsx`; where this file differs, this file wins (listed in section 7).
 
@@ -19,34 +19,9 @@ Sidebar is 14rem (224px). The scroll area is the viewport minus the sidebar. Tab
 
 Rules behind it: a column that does not fit is hidden with CSS (`hidden lg:table-cell`, `hidden xl:table-cell`), never squeezed; the Title column always has at least 200px at `lg` and 160px at `md`; nothing is hidden by JS. 1920 is deliberately not stretched: past 64rem the eye travels too far from the name to the status and delete columns. Check list for the frontend-dev: Russian at 768 (status badge "Запланировано" is the widest cell, about 120px with padding) and 1024 (Books: Author capped at `max-w-40` so Title keeps 200px).
 
-## 2. Sidebar (from `md`)
+## 2. Shared sidebar
 
-```
- [shelf]  Media          <- parent: goes to the last used of Books / Movies (default Books)
-          Books
-          Movies
- [bell]   Reminders
-          Subscriptions
-          Licenses
- [gear]   Settings
-```
-
-- **Rendered by the widgets `SideNav` since portal-integration; the parents Media and Reminders are disclosure buttons with a chevron and do not navigate, the leaves do (see `shell-portal.md` section 3; the "Media opens the last used tab" rule and the `pl-9` indent below are superseded).** Always-expanded needs the widgets pass-through `defaultExpandedIds` (portal ask 2).
-- Three parents, always expanded (never an accordion: one click reaches any list, which is better than the two-tap rule). Sub-items sit under the parent with the existing `pl-9` indent and the same markup as the Reminders sub-list: `<ul aria-label="Media">`, `aria-current="true"` on the active sub-item, `aria-current="page"` on the parent when its section is current. Current parent and current sub-item both get `bg-accent-soft text-accent font-semibold` (as Reminders today).
-- The routes stay `#/books` and `#/movies` (the phone tab ids). "Media" has no route of its own: its button opens the last used media tab. "Last used" is in memory, initialised from the launch tab if that is books or movies, else Books (no new storage).
-- Sub-items are 44px high (was 36 on the Reminders sub-items): iPad portrait is >= `md` and touch. Gap between sub-items 2px. Total sidebar height is about 400px, fits a 768px-high window.
-- New icon: one "shelf" glyph for Media (three upright books, same 24px stroke style as `BookIcon`/`FilmIcon`). It is the only new icon besides the share and add-to-home glyphs in sections 9-11.
-- Labels (new key `nav.media`; the sub-items reuse `nav.books`, `nav.movies`):
-
-| Key | en | ru | uk |
-|---|---|---|---|
-| `nav.media` | Media | Медиа | Медіа |
-| `nav.books` | Books | Книги | Книги |
-| `nav.movies` | Movies | Фильмы | Фільми |
-
-  "Movies" keeps covering series. All labels fit the 200px row with room (`truncate` stays as the fallback).
-- Tapping the current parent or sub-item scrolls the region to the top (existing behaviour). The phone tab bar is unchanged: four tabs, no "Media".
-- Page title on wide screens is the section name: `Books` / `Movies` / `Subscriptions` / `Licenses` (the sidebar shows the parent already).
+See [shell integration](shell-portal.md) and the current capability specs; implementation history is in Git.
 
 ## 3. The shared table (one family)
 
@@ -174,45 +149,9 @@ Already a centered dialog from `md` (`max-w-lg`, max 85dvh, own scroll, footer p
 - The cover in the media detail uses the same `Cover` component: real image or the iOS placeholder (104x140).
 - The Add dialog stays 85dvh high on wide screens; results rows keep the 60x80 cover (placeholder art, section 6).
 
-## 10. Signed-out screen (the app shell without access)
+## 10. Signed-out shell
 
-**Update 2026-12-02 (portal-integration, details in `shell-portal.md` section 8):** the sign-in button is a neutral "Sign in" (`bg-accent text-on-accent`, no GitHub mark, links to `/oauth2/authorization/idp`); `login.signIn` becomes Sign in / Войти / Увійти; `login.note` drops its GitHub sentence; from `md` a decorative inert brand strip of the real header's height sits above the decorative sidebar.
-
-Owner idea (2026-11-20), replacing the standalone sign-in page: when signed out the app looks like the app, with a locked main panel. No mock or dev login, no email form, one action. The device locale applies (no language switcher: the locale is fixed at sign-up and changeable in Settings later).
-
-```
-phone (390): panel only             desktop (1440)
-+-----------------------+           +----------+-------------------------------+
-|                       |           | (dimmed) |                               |
-|                       |           | Media    |         [icon 192]            |
-|     [icon 160]        |           |  Books   |   Sign in to get access.      |
-|                       |           |  Movies  |        [   Sign in   ]       |
-|  Sign in to get       |           | Reminders|   First time here? ...        |
-|  access.              |           |  ...     |   Install the app             |
-|    [  Sign in  ]      |           | Settings |                               |
-|                       |           +----------+-------------------------------+
-|  First time ...       |            sidebar: aria-hidden + inert, no <nav>
-|     Install the app   |
-+-----------------------+
-```
-
-Honest opinion on the idea: it is sound from `md` up and a poor fit on phones; do it with the rules below. It removes a screen and a card, gives the user the same spatial frame before and after sign-in, and costs almost nothing because the sidebar already exists. The pitfalls, and how this spec closes them:
-- **Accessibility**: a dimmed sidebar must not read as navigation. It is rendered as decoration only: no `<nav>`, no buttons or links, `aria-hidden="true"` and `inert` (not focusable, not announced, not clickable), labels shown at 40% opacity. Screen-reader and keyboard users meet only `main` with the heading and the button. Dimmed text is exempt from AA contrast as an inactive, non-interactive decoration, but it must not carry meaning.
-- **Phones**: no tab bar. Four dead tabs would mislead (they look tappable, and iOS users have no hover to learn otherwise), and they would cost 56px plus the bottom inset for nothing. The phone shows the panel alone, centered. The shell-as-signal argument only holds where the sidebar is a calm side element, which is `md` up.
-- **Deep link while signed out** (`#/movies`, `#/reminders/licenses`): the hash is left untouched and ignored (no redirect, no rewrite, the tab memory is not written). It does not survive the IdP round trip (the callback returns to the site root), so after sign-in the stored last tab applies. Restoring the hash would need a pre-login `sessionStorage` entry; not worth it for Phase 5. Reminder notifications (Phase 10) open a deep link in the installed app, where the session normally exists.
-- **Flash of shell before `/me` resolves**: the shell, including the dimmed sidebar, appears only after `/me` answers 401. While `/me` is pending the existing splash stays (same background). The splash uses the same icon at the same size and centered position as the panel, so splash to signed-out panel only adds the text and button below the icon (no jump), and splash to the real shell for signed-in users never shows a ghost sidebar.
-- **Installed iOS app**: it has its own cookie jar, so a user who signed in in Safari must sign in again in the installed app; the signed-out panel keeps the Install link and the note in section 11 for that reason, and the OIDC return into the standalone app is one of the post-deploy iPhone checks in `TODO.md`.
-- Recommendation: build exactly this (panel plus decorative sidebar from `md`, panel only below it). Do not build a "preview" of real content or a dead tab bar.
-
-- **Layout**: the panel is the shell's main area: `min-h-dvh`, content centered both ways in a column `max-w-sm` (24rem), safe-area paddings kept (`pt-safe pb-safe px-safe`); from `md` the area is the viewport minus the 14rem decorative sidebar (same widths and borders as the real one, so the layout does not move after sign-in). No card on either size: the panel is flat on `bg`.
-- **Icon**: the iOS app icon artwork (architect's asset, the same file family as the manifest icons), a decorative `<img alt="">` 160px on phones, 192px from `md`, centered, with the tile's own rounded corners, no shadow, no text wordmark next to it (the artwork carries the name; the page has a visually hidden `h1` "RWX"). The loading splash uses this same icon at the same size and position with a spinner under it (replaces the bare "RWX" text in `App.tsx`).
-- **Line**: one short line under the icon, `text-sheet font-semibold` centered, wraps: `login.required` en "Sign in to get access." ru "Войдите, чтобы получить доступ." uk "Увійдіть, щоб отримати доступ." (replaces the tagline).
-- **Button**: full width of the column (on phones the width of the panel column, which is the screen minus the gutters), `min-h-12` (48), `rounded-md`, `bg-accent text-on-accent`, no provider mark, label `login.signIn` ("Sign in" / "Войти" / "Увійти"). It is a plain `<a href="/oauth2/authorization/idp">`. Focus: global ring. A long ru/uk label wraps (`min-height`, never fixed).
-- **Note** under it, `text-foot text-ink-2`: `login.note` en "First time here? Signing in creates your account." ru "Впервые здесь? Вход создаст аккаунт." uk "Вперше тут? Вхід створить обліковий запис."
-- **Install link** (section 11): a text button `text-accent text-body min-h-11` "Install the app", shown only where install is possible and the app is not installed. Reason it is here: on iOS the installed app has its own cookie jar, so users who sign in in Safari first must sign in again; installing before signing in avoids that.
-- **States**: *error* (`?error`): the existing `role=alert` `danger-bg` / `danger` box above the button, `login.error`. *Offline* (`navigator.onLine` false): a `warn-bg` / `warn` notice "You are offline. Connect to sign in." (`login.offline`; ru "Вы не в сети. Подключитесь, чтобы войти."; uk "Ви не в мережі. Підключіться, щоб увійти.") and the button `aria-disabled` at 60% opacity. *Redirecting*: after the click the glyph is replaced by a 18px spinner and the button is `aria-disabled` (prevents double clicks); restored on `pageshow` (Back from bfcache). *Loading* (the `/me` check): the splash (icon + spinner, above). *Server unreachable* (`/me` fails, not 401): the existing "Can't reach the server" + Retry in the same panel, without the sidebar decoration. Empty, sync and push states do not apply.
-- **Dark and light**: tokens only; the decorative sidebar uses `surface` and `ink-2` at reduced opacity, the icon artwork is the architect's variant for dark if one exists, otherwise the same file.
-- **Strings**: `login.tagline` is replaced by `login.required`; `login.signIn`, `login.error`, `login.note`, `login.offline` stay.
+See [shell integration](shell-portal.md) and the current capability specs; implementation history is in Git.
 
 ## 11. Install walkthrough
 
@@ -240,28 +179,6 @@ States: nothing loads, so empty/loading/offline/sync/push-denied do not apply; t
 ## 12. Strings added (en / ru / uk)
 
 `nav.media` (above); `media.col.title` Title / Название / Назва; `media.col.author` Author / Автор / Автор; `media.col.year` Year / Год / Рік; `media.col.rating` Rating / Рейтинг / Рейтинг; `media.col.status` Status / Статус / Статус; `media.col.updated` Updated / Изменено / Змінено; `media.noRating.sr` No rating / Нет рейтинга / Немає рейтингу; `media.loadError.offline` (copy of `reminders.loadError.offline`); `login.required`, `login.note`, `login.offline` (above); `install.row.ios` Add to Home Screen / На экран «Домой» / На екран «Додому»; `install.row.prompt` Install app / Установить приложение / Встановити застосунок; `install.row.note`, `install.title`, `install.step1..3`, `install.note`, `install.done` (above). Reused: `media.add`, `media.filter.open`, `media.status.*`, `media.favorite`, `media.deleteItem`. Column headers must tolerate +30%: they are `nowrap` buttons, so the widest ru header (Рейтинг, Изменено) sets the column minimum; counted in the section 1 budget.
-
-## 13. Open questions for the owner
-
-1. Status on the media table is a toggle button on the badge and there is no separate eye column. Default: yes (saves a column at 768, keeps the "mark read" one click).
-2. "Recently changed" survives only as the Updated column at 1280px and up; between 768 and 1279 there is no way to sort by it. Default: accept (it is mainly a phone need), the alternative is giving up the Rating column at `lg` to fit Updated.
-3. Table name buttons show the keyboard focus ring, unlike cards. Default: ring on (keyboard only).
-4. The FAB is replaced by the header Add button from `md` up, on Reminders too. Default: yes.
-5. Retired 2026-12-02: the note no longer mentions GitHub (`shell-portal.md` section 8).
-(Questions 1-4 and 6 are unanswered by the owner; the defaults stand.)
-6. Sidebar label "Медиа" / "Медіа" for the group. Default: as written; "Медиатека" is nicer but longer.
-
-## 14. Suggested tasks for the frontend-dev (one run each, in order)
-
-1. **Sidebar Media group**: `AppShell` sidebar from a small structure (parent, children), `nav.media`, shelf icon, last-used media tab memory, 44px sub-items (also Reminders), `--column-w` 64rem for books/movies/reminders on `md`; i18n en/ru/uk; tests for routing and `aria-current`.
-2. **`DataTable` extraction**: move the generic table out of `RemindersTable` (section 3), `useWide()` to a shared file, per-column first direction, `hideBelow`, arrow-key navigation, selection guard, skeleton mode, corner/sticky rules; Reminders re-pointed (Cost hidden below `lg`), header Add button replacing the wide FAB on Reminders; update its tests.
-3. **`Cover` component and placeholders**: the four `2x` PNGs, `<picture>` dark/light, ring, broken-image fallback, used by cards, detail, add results; `CoverLink` wraps it. Visible on phones too.
-4. **Media table**: `BooksTable` / `MoviesTable` column sets (section 4), status and heart buttons, Title cell with thumb and second line, wide branch of `ListScreen` (page header with Add, toolbar, no Sort, FAB hidden from `md`), the states of section 8, focus after delete, row fade; tests at jsdom (`matchMedia` mocked).
-5. ~~Hover poster~~: dropped (owner decision 2026-11-20).
-6. **Signed-out screen and splash** (needs the architect's icon): section 10, decorative inert sidebar from `md` (no tab bar on phones), neutral Sign in button, offline/redirecting states, `login.*` strings.
-7. **Install**: `useInstall()` (standalone detection, iOS detection, `beforeinstallprompt` capture, `appinstalled`), the dialog, Settings "App" group, sign-in link; strings verified on a real iPhone in each language.
-8. **Width and locale pass**: check 768 / 1024 / 1440 / 1920 in en, ru, uk, light and dark, keyboard walk-through (Tab, arrows, Escape), and fix overflow found; no new features.
-(Settings is task 9, section 15.)
 
 ## 15. Settings at desktop width
 

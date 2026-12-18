@@ -1,25 +1,32 @@
 # RWX
 
-Offline-first PWA (React) + Spring Boot 4.2 / Java 25 modular monolith. Decisions: [docs/ROADMAP.md](docs/ROADMAP.md).
+Books, movies, subscriptions and licenses in a web app with an installable PWA shell. Offline data synchronization remains planned.
 
-Prerequisites: JDK 25, Node 24 (`frontend/.node-version`), Docker.
+Spring Boot modular monolith with a React frontend. Exact dependency versions belong to the build files;
+frontend Node version is in frontend/.node-version. Backend integration tests require Docker.
 
-Dev loop: the app runs on the host with `bootRun`; the portal's local cluster (k3d) provides the IdP and Postgres. Setup and smoke checks: [docs/dev-notes.md](docs/dev-notes.md) (`deploy/local/`).
-1. Database and env: `infrastructure/scripts/local/db-forward.sh rwx` (portal repo) (own terminal), `cp deploy/local/.env.example deploy/local/.env`
-2. Backend: `cd backend && ./gradlew bootRun --args=--spring.profiles.active=dev`
-3. Frontend (hot reload on :5173, proxies `/api` to :8080): `cd frontend && npm ci && npm run dev`. Sign-in needs the app served on http://localhost:8080 (the OIDC callback lands on the backend origin).
+```bash
+(cd backend && ./gradlew test)
+(cd frontend && npm ci && npm run lint && npm run typecheck && npm test -- --run && npm run build)
+(cd frontend && npm run api:lint)
+```
 
-There is no mock or dev login and no compose stack. `RWX_DATASOURCE_CONTACT` (an email or URL for the provider User-Agent) is required at startup.
+npm installation requires access to the shared widgets package; follow [local development](docs/dev-notes.md) before installing.
 
-Checks: `cd backend && ./gradlew test`; `cd frontend && npm run lint && npm run typecheck && npm test -- --run && npm run build`; `npx @redocly/cli@2.78.0 lint api/openapi.yaml --config api/redocly.yaml`.
+| Document | Purpose |
+|---|---|
+| [Local development](docs/dev-notes.md) | Setup, local run and manual checks |
+| [Specifications](docs/openspec/specs/) | Behaviour and acceptance scenarios |
+| [API](api/openapi.yaml) | REST contract and generated-code source |
+| [Design](docs/design/design-system.md) | App-specific UI decisions |
+| [Platform parameters](docs/infra-contract.md) | Deployment names, resources and exceptions |
+| [Deployment](docs/runbooks/deploy.md) | App-specific operations |
+| [Roadmap](docs/ROADMAP.md) | Scope and order of future work |
+| [Open work](docs/TODO.md) | Remaining work and verification |
+| [Contributor instructions](CLAUDE.md) | Code/spec workflow and local constraints |
 
-Layout:
-- `api/openapi.yaml` the contract (server interfaces and TS types are generated)
-- `backend/` Gradle project, package `com.javanix.rwx`
-- `frontend/` Vite + React
-- `docs/` ROADMAP.md, `openspec/` (specs, changes), `design/` (design system)
-- `deploy/` `Dockerfile`, `chart/` (Helm, on `portal-lib`), `ci/` (version, chart checks), `local/` (bootRun env, dev seed, k3d chart values)
+Shared [portal contracts and standards](https://github.com/javanix-portal/infrastructure/blob/main/docs/README.md),
+[release process](https://github.com/javanix-portal/internal-ci/blob/main/docs/release.md) and
+[dependency updates](https://github.com/javanix-portal/internal-ci/blob/main/docs/dependencies.md) are maintained by their owners.
 
-## License
-
-GNU Affero General Public License v3.0 or later (AGPL-3.0-or-later), see `LICENSE`.
+License: GNU AGPL v3 or later; see [LICENSE](LICENSE).

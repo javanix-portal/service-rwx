@@ -1,6 +1,6 @@
 # app-shell Specification
 
-The signed-in frame of the PWA and the use of the shared `@davydov-vyacheslav/widgets` package. Delivered by change `portal-integration` (Phase 7; design in its `design.md` section 5 until archived). Before it the shell was described inside `media` (Navigation shell) and `settings`; those now point here. Visuals: `docs/design/shell-portal.md`, `docs/design/desktop.md`.
+The signed-in frame of the PWA and the use of the shared `@javanix-portal/widgets` package. Delivered by change `portal-integration` (Phase 7; design in its `design.md` section 5 until archived). Before it the shell was described inside `media` (Navigation shell) and `settings`; those now point here. Visuals: `docs/design/shell-portal.md`, `docs/design/desktop.md`.
 
 ## Requirements
 
@@ -63,7 +63,7 @@ The signed-out screen SHALL keep a decorative header strip and sidebar from `md`
 - **THEN** the content area keeps its left edge
 
 ### Requirement: Package consumption
-The frontend SHALL depend on `@davydov-vyacheslav/widgets` at an exact version, installed from GitHub Packages with a token supplied only through the environment or a build secret; no token SHALL be committed or end up in an image layer or CI log. The pinned version is 0.1.2 (LGPL-3.0-or-later).
+The frontend SHALL depend on `@javanix-portal/widgets` at an exact version, installed from GitHub Packages with a token supplied only through the environment or a build secret; no token SHALL be committed or end up in an image layer or CI log. The pinned version is 0.1.2 (LGPL-3.0-or-later).
 
 #### Scenario: Image build
 - **WHEN** the Docker image is built in CI

@@ -1,6 +1,6 @@
 package com.javanix.rwx.reminders.subscription;
 
-import com.javanix.rwx.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import com.javanix.rwx.reminders.common.ReminderEntity.Fields;
 import java.time.Clock;
 import java.time.Instant;

@@ -46,6 +46,9 @@ spring:
 # the OIDC login, the session cookie and the security headers from com.javanix.portal:identity. What differs here:
 portal:
   security:
+    # an active account is trusted for 5 s across requests (one store lookup instead of one per request); disabling an account
+    # ends its access within that time
+    account-cache-ttl: 5s
     # readable without a session: the portal configuration (the apps.json URL, public static data, nothing about users); the
     # signed-out screen needs it to find apps.json, which carries the portal's legal links
     public-get: /api/v1/portal

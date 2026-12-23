@@ -2,7 +2,7 @@ package com.javanix.rwx.datasource.internal;
 
 import com.javanix.rwx.api.model.DataSource;
 import com.javanix.rwx.api.model.DataSources;
-import com.javanix.rwx.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;

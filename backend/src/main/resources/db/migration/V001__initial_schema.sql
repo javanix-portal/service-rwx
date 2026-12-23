@@ -4,33 +4,14 @@
 -- ============================================================================
 
 -- ============================================================================
--- users: User account (created on first credential authentication)
+-- users: minimal local owner/lock row keyed by the IdP UUID subject
 -- ============================================================================
 CREATE TABLE users (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  id uuid PRIMARY KEY,
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   disabled_at timestamptz
 );
-
--- ============================================================================
--- credentials: Login credentials (OIDC)
--- ============================================================================
-CREATE TABLE credentials (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  type text NOT NULL,
-  external_id text NOT NULL,
-  data jsonb,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  last_used_at timestamptz,
-  CONSTRAINT valid_type CHECK (type IN ('oidc')),
-  CONSTRAINT unique_credential UNIQUE (type, external_id)
-);
-
-CREATE INDEX idx_credentials_user_id ON credentials(user_id);
-CREATE INDEX idx_credentials_created_at ON credentials(created_at DESC);
 
 -- ============================================================================
 -- books: User's book library (Open Library items and drafts)
@@ -241,14 +222,9 @@ CREATE TABLE SPRING_SESSION_ATTRIBUTES (
 -- Table & Column Comments
 -- ============================================================================
 
-COMMENT ON TABLE users IS 'User account identity. Created on first successful credential authentication. Display name and avatar from credentials/session only.';
+COMMENT ON TABLE users IS 'Minimal local owner and transaction-lock row keyed by the IdP UUID subject. Profile and credentials are owned by the IdP.';
 COMMENT ON COLUMN users.disabled_at IS 'Soft-disable timestamp. If set, user cannot log in. For future audit.';
 
-COMMENT ON TABLE credentials IS 'Login credentials. Supports OIDC through the portal IdP; one row per credential, so other types can be added by relaxing the CHECK. Contains identity data: login, name, avatar_url (not stored in users table).';
-COMMENT ON COLUMN credentials.type IS 'Credential type. CHECK: oidc.';
-COMMENT ON COLUMN credentials.external_id IS 'External identifier: the IdP `sub` claim. Unique per type.';
-COMMENT ON COLUMN credentials.data IS 'Credential metadata (JSONB). OIDC: login (preferred_username), name, avatar_url (picture). Never encrypted (identity data).';
-COMMENT ON COLUMN credentials.last_used_at IS 'Timestamp of last successful authentication with this credential.';
 
 COMMENT ON TABLE user_settings IS 'Per-user preferences: locale, timezone. Exactly one row per user, created at sign-up (timezone UTC, locale from the client) by the settings module listener on UserCreatedEvent (same transaction as the user).';
 COMMENT ON COLUMN user_settings.timezone IS 'IANA timezone (e.g., Europe/London). Used by scheduler for reminder notifications at local time.';

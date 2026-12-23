@@ -2,6 +2,7 @@ package com.javanix.rwx;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.UUID;
 import tools.jackson.databind.json.JsonMapper;
 import com.javanix.portal.testkit.OidcStub;
 import com.javanix.rwx.testkit.TestInfra;
@@ -102,7 +103,7 @@ class ManagementPortTests {
         assertThat(decode(query.getFirst("redirect_uri"))).isEqualTo(origin + "/api/v1/auth/oidc/callback");
 
         // the stub only accepts the code if the exchange repeats the redirect_uri of the authorization request
-        idp.issueCode("fwd", location, c -> c.subject("fwd-sub"));
+        idp.issueCode("fwd", location, c -> c.subject(UUID.randomUUID().toString()));
         var preAuth = cookie(start, "SESSION");
         var callback = send("GET", "/api/v1/auth/oidc/callback?code=fwd&state=" + query.getFirst("state"), preAuth, null);
         // Boot 4.2 sends relative redirects by default (server.tomcat.servlet.use-relative-redirects): the browser resolves
@@ -126,7 +127,7 @@ class ManagementPortTests {
         var state = UriComponentsBuilder.fromUriString(location).build().getQueryParams().getFirst("state");
         assertThat(setCookie(start, "SESSION")).contains("Secure", "HttpOnly", "SameSite=Lax");
 
-        idp.issueCode("secure-1", location, c -> c.subject("secure-sub"));
+        idp.issueCode("secure-1", location, c -> c.subject(UUID.randomUUID().toString()));
         var callback = send("GET", "/api/v1/auth/oidc/callback?code=secure-1&state=" + state,
                 cookie(start, "SESSION"), null);
         assertThat(callback.statusCode()).isIn(302, 303);

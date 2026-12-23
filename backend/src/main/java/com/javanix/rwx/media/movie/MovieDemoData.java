@@ -5,7 +5,7 @@ import com.javanix.rwx.datasource.MovieItem;
 import com.javanix.rwx.datasource.MovieRef;
 import com.javanix.rwx.datasource.MovieType;
 import com.javanix.rwx.datasource.TvStatus;
-import com.javanix.rwx.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;

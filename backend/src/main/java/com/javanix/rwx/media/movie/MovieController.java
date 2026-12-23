@@ -4,7 +4,7 @@ import com.javanix.rwx.api.MoviesApi;
 import com.javanix.rwx.api.model.CreateMovieRequest;
 import com.javanix.rwx.api.model.Movie;
 import com.javanix.rwx.api.model.UpdateMovieRequest;
-import com.javanix.rwx.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;

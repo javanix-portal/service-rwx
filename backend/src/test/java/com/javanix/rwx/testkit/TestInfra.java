@@ -2,7 +2,6 @@ package com.javanix.rwx.testkit;
 
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
-import com.javanix.rwx.identity.internal.persistence.CredentialRepository;
 import com.javanix.rwx.identity.internal.persistence.UserRepository;
 import com.javanix.rwx.settings.internal.UserSettingsRepository;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -36,9 +35,9 @@ public class TestInfra {
 
     @Bean
     TestUsers testUsers(SessionRepository<?> sessions, UserRepository users,
-            CredentialRepository credentials, UserSettingsRepository settings,
+            UserSettingsRepository settings,
             ApplicationEventPublisher events) {
-        return new TestUsers(sessions, users, credentials, settings, events);
+        return new TestUsers(sessions, users, settings, events);
     }
 
     @Bean

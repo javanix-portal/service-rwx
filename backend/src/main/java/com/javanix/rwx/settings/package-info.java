@@ -5,4 +5,6 @@
 @ApplicationModule(displayName = "Settings", allowedDependencies = {"identity", "common", "api"})
 package com.javanix.rwx.settings;
 
+import com.javanix.portal.identity.UserCreatedEvent;
+
 import org.springframework.modulith.ApplicationModule;

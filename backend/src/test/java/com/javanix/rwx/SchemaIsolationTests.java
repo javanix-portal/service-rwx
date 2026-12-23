@@ -89,7 +89,7 @@ class SchemaIsolationTests {
 
     @Test
     void everythingLivesInTheConfiguredSchemaAndNothingInPublic() {
-        assertThat(relationsIn("rwx")).containsExactly("books", "credentials", "flyway_schema_history", "licenses",
+        assertThat(relationsIn("rwx")).containsExactly("books", "flyway_schema_history", "licenses",
                 "movies", "spring_session", "spring_session_attributes", "subscriptions", "user_default_sources",
                 "user_settings", "user_source_keys", "users");
         assertThat(relationsIn("public")).isEmpty();

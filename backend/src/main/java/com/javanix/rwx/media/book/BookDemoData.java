@@ -3,7 +3,7 @@ package com.javanix.rwx.media.book;
 import com.javanix.rwx.api.model.BookSourceId;
 import com.javanix.rwx.datasource.BookItem;
 import com.javanix.rwx.datasource.BookRef;
-import com.javanix.rwx.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;

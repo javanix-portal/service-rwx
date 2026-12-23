@@ -1,6 +1,6 @@
 package com.javanix.rwx.testkit;
 
-import com.javanix.rwx.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.springframework.context.event.EventListener;
 import org.springframework.dao.DataIntegrityViolationException;

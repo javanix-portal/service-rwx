@@ -1,6 +1,6 @@
 package com.javanix.rwx.datasource.internal.provider;
 
-import com.javanix.rwx.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 

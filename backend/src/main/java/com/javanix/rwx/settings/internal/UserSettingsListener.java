@@ -1,6 +1,6 @@
 package com.javanix.rwx.settings.internal;
 
-import com.javanix.rwx.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import java.time.Clock;
 import java.util.UUID;
 import org.springframework.context.event.EventListener;

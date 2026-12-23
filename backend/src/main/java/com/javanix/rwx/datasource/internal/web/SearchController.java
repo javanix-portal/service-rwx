@@ -23,7 +23,7 @@ import com.javanix.rwx.datasource.internal.book.BookCatalogService;
 import com.javanix.rwx.datasource.internal.movie.MovieCatalogService;
 import com.javanix.rwx.datasource.internal.provider.RateLimiter;
 import com.javanix.rwx.datasource.internal.provider.UserDataSourceService;
-import com.javanix.rwx.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;

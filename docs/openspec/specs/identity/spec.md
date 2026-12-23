@@ -9,14 +9,14 @@ app-specific public paths/CSP/settings are in docs/infra-contract.md and the run
 ### Requirement: Account provisioning
 The application SHALL map a validated IdP sub to one app-owned user and an oidc credential. First login SHALL
 publish UserCreatedEvent once and create the configured demo data.
-Returning login SHALL use the same user and refresh profile metadata without reseeding. Disabled users SHALL not authenticate.
+Returning login SHALL use the same user without reseeding; the display name and avatar come from the current login session, not from stored data. Disabled users SHALL not authenticate.
 
 #### Scenario: First and returning login
 - WHEN the same validated sub signs in twice
 - THEN one app user exists, the creation event is published once and user changes to sample data survive
 
 ### Requirement: Current user abstraction
-Domain modules SHALL obtain the acting user only through the published `CurrentUserProvider` (user id), resolved from the security context on every call, and SHALL NOT read user or credential storage or authentication configuration. A user that no longer exists or is disabled SHALL be treated as not authenticated. When there is no user, the provider SHALL signal not-authenticated, mapped to a 401 problem response.
+Domain modules SHALL obtain the acting user only through the shared library's `CurrentUserProvider`, resolved from the security context and local lifecycle row at most once per request, and SHALL NOT read user or credential storage or authentication configuration. A user that no longer exists or is disabled SHALL be treated as not authenticated. When there is no user, the provider SHALL signal not-authenticated, mapped to a 401 problem response.
 
 ### Requirement: Current user endpoint
 `GET /api/v1/me` SHALL return the user id, display name (the IdP `name` claim, falling back to `preferred_username`) and avatar URL (the `picture` claim, nullable). It SHALL carry no settings.
@@ -32,20 +32,12 @@ The client SHALL keep local data in a database named per user id (`rwx-<userId>`
 - **WHEN** user B signs in on a device used by user A
 - **THEN** B sees none of A's cached records
 
-### Requirement: Users and credentials
-The system SHALL model a user separately from its credentials; a user SHALL be able to own multiple credentials, currently only of type `oidc` (the schema CHECK allows nothing else) whose `external_id` is the IdP `sub`; a credential SHALL be unique by (type, external id). Credential `data` SHALL hold identity metadata only (login, name, avatar URL) and is not encrypted. A user with `disabled_at` set SHALL NOT be able to log in, and existing sessions of that user SHALL stop authenticating (401). The RWX user id SHALL be the RWX user's own id, never the IdP `sub`.
+### Requirement: Local user identity
+The service SHALL use the UUID in the configured portal IdP's OIDC `sub` as `users.id` and as the owner key in service tables. The local `users` row SHALL contain only service-owned lifecycle state (`created_at`, `updated_at`, `disabled_at`), not a copy of profile or credential data. The IdP SHALL own credentials and profile data. The configured issuer is the portal's single IdP; OIDC subjects from different issuers are not interchangeable. A user with `disabled_at` set SHALL NOT be able to log in, and existing sessions SHALL stop authenticating (401).
 
-#### Scenario: Second credential
-- **WHEN** a logged-in user links another credential
-- **THEN** it is attached to the same user and the user id does not change
-
-#### Scenario: Credential taken
-- **WHEN** a credential already belongs to another user
-- **THEN** linking fails with 409
-
-#### Scenario: No auto-linking
-- **WHEN** a new credential has a profile matching an existing user
-- **THEN** it is not linked automatically
+#### Scenario: First sign-in
+- **WHEN** a user signs in through the configured portal IdP
+- **THEN** the local owner row is created with `id` equal to the UUID in the OIDC `sub`
 
 ### Requirement: Login page and home
 The SPA SHALL show, to a signed-out visitor, a login page with a single "Sign in" button (strings in en, ru, uk by device locale) that navigates the browser to `/oauth2/authorization/idp`; a `/login?error` return SHALL show one generic failure message. A signed-in visitor SHALL see the application shell (see `app-shell`).

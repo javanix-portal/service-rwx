@@ -3,7 +3,7 @@ package com.javanix.rwx.settings.internal.web;
 import com.javanix.rwx.api.SettingsApi;
 import com.javanix.rwx.api.model.UpdateSettingsRequest;
 import com.javanix.rwx.api.model.UserSettings;
-import com.javanix.rwx.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import com.javanix.rwx.settings.SettingsService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;

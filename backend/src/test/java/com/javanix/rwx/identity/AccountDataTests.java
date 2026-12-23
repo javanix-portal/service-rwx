@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.javanix.portal.identity.AccountErasure;
 import com.javanix.rwx.datasource.internal.provider.persistence.UserSourceKeyRepository;
-import com.javanix.rwx.identity.internal.persistence.CredentialRepository;
 import com.javanix.rwx.identity.internal.persistence.UserRepository;
 import com.javanix.rwx.settings.internal.UserSettingsRepository;
 import com.javanix.portal.testkit.Api;
@@ -30,7 +29,6 @@ class AccountDataTests {
     @Autowired JdbcClient jdbc;
     @Autowired DataSource dataSource;
     @Autowired UserRepository userRepository;
-    @Autowired CredentialRepository credentials;
     @Autowired UserSettingsRepository settings;
     @Autowired FindByIndexNameSessionRepository<?> sessionsByUser;
     @Autowired UserSourceKeyRepository keys;
@@ -63,7 +61,6 @@ class AccountDataTests {
         api.as(otherDevice).get("/api/v1/me").expect(401);
 
         assertThat(dataSourceRows(f.b())).as("the other user's data source rows").isEqualTo(3);
-        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findByUserId(f.b().id())).isPresent();
         api.as(f.b()).get("/api/v1/me").expect(200);
     }
@@ -85,13 +82,11 @@ class AccountDataTests {
                     .query(Integer.class).single()).as(table).isZero();
         }
         assertThat(userRepository.existsById(f.a().id())).isFalse();
-        assertThat(credentials.findByUserId(f.a().id())).isEmpty();
         assertThat(sessionsByUser.findByPrincipalName(f.a().id().toString())).isEmpty();
         api.as(f.a()).get("/api/v1/me").expect(401);
         api.as(otherDevice).get("/api/v1/me").expect(401);
 
         assertThat(dataSourceRows(f.b())).as("the other user's data source rows").isEqualTo(3);
-        assertThat(credentials.findByUserId(f.b().id())).hasSize(1);
         assertThat(settings.findByUserId(f.b().id())).isPresent();
         api.as(f.b()).get("/api/v1/me").expect(200);
     }

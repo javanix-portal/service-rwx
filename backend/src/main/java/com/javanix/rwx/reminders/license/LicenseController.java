@@ -5,7 +5,7 @@ import com.javanix.rwx.api.model.CreateLicenseRequest;
 import com.javanix.rwx.api.model.RenewRequest;
 import com.javanix.rwx.api.model.License;
 import com.javanix.rwx.api.model.UpdateLicenseRequest;
-import com.javanix.rwx.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;

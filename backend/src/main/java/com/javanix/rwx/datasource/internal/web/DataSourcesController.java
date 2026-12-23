@@ -6,7 +6,7 @@ import com.javanix.rwx.api.model.DataSources;
 import com.javanix.rwx.api.model.ResourceType;
 import com.javanix.rwx.api.model.SaveDataSourceKeyRequest;
 import com.javanix.rwx.datasource.internal.provider.UserDataSourceService;
-import com.javanix.rwx.identity.CurrentUserProvider;
+import com.javanix.portal.identity.CurrentUserProvider;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 

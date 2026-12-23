@@ -3,14 +3,13 @@ package com.javanix.rwx.identity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.javanix.rwx.identity.internal.AccountService;
 import com.javanix.portal.identity.ExternalProfile;
-import com.javanix.rwx.identity.internal.persistence.CredentialRepository;
+import com.javanix.portal.identity.PortalAccountManager;
+import com.javanix.rwx.identity.internal.persistence.UserRepository;
 import com.javanix.rwx.testkit.FailingSeeder;
 import com.javanix.rwx.testkit.IntegrationTest;
 import java.util.UUID;
 import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,10 +19,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 @IntegrationTest
 class AccountServiceTests {
 
-    private static final AtomicLong IDS = new AtomicLong(System.nanoTime());
-
-    @Autowired AccountService accounts;
-    @Autowired CredentialRepository credentials;
+    @Autowired PortalAccountManager accounts;
+    @Autowired UserRepository users;
     @Autowired FailingSeeder failingSeeder;
     @Autowired JdbcClient jdbc;
 
@@ -49,7 +46,7 @@ class AccountServiceTests {
                 .isInstanceOf(DataIntegrityViolationException.class);
 
         assertThat(failingSeeder.calls()).isEqualTo(4);
-        assertThat(credentials.findByTypeAndExternalId("oidc", ext)).isEmpty();
+        assertThat(users.findById(UUID.fromString(ext))).isEmpty();
     }
 
     @Test
@@ -68,7 +65,7 @@ class AccountServiceTests {
                     }).toList();
 
             assertThat(ids).containsOnly(ids.getFirst());
-            assertThat(credentials.findByTypeAndExternalId("oidc", ext)).isPresent();
+            assertThat(users.findById(UUID.fromString(ext))).isPresent();
         } finally {
             pool.shutdownNow();
         }
@@ -92,7 +89,7 @@ class AccountServiceTests {
     }
 
     private static String newExternalId() {
-        return Long.toString(IDS.incrementAndGet());
+        return UUID.randomUUID().toString();
     }
 
     private static ExternalProfile profile(String ext, String login, String name, String avatar) {

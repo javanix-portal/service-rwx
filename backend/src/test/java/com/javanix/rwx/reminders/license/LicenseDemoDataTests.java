@@ -2,7 +2,7 @@ package com.javanix.rwx.reminders.license;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.javanix.rwx.identity.UserCreatedEvent;
+import com.javanix.portal.identity.UserCreatedEvent;
 import com.javanix.rwx.testkit.IntegrationTest;
 import com.javanix.rwx.testkit.TestUsers;
 import java.time.Clock;
